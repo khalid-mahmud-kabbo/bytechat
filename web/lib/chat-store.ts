@@ -22,6 +22,9 @@ type ChatState = {
   prependMessages: (chatId: string, msgs: Message[], hasMore: boolean) => void;
   addMessage: (m: Message, opts: { incrementUnread: boolean }) => void;
   updateMessage: (m: Message) => void;
+  removeMessages: (chatId: string, ids: string[]) => void;
+  query: string; // the search box in the top bar
+  setQuery: (q: string) => void;
   patchPending: (chatId: string, clientId: string, patch: Partial<Message>) => void;
   applyStatuses: (updates: StatusUpdate[]) => void;
   clearUnread: (chatId: string) => void;
@@ -111,6 +114,17 @@ export const useChatStore = create<ChatState>()((set) => ({
       chats: s.chats.map((c) => (c.id === m.chatId && c.lastMessage?.id === m.id ? { ...c, lastMessage: m } : c)),
     })),
 
+  query: '',
+  setQuery: (query) => set({ query }),
+
+  removeMessages: (chatId, ids) =>
+    set((s) => {
+      const gone = new Set(ids);
+      return {
+        messages: s.messages[chatId] ? { ...s.messages, [chatId]: s.messages[chatId].filter((x) => !gone.has(x.id)) } : s.messages,
+      };
+    }),
+
   patchPending: (chatId, clientId, patch) =>
     set((s) => ({
       messages: s.messages[chatId]
@@ -167,5 +181,5 @@ export const useChatStore = create<ChatState>()((set) => ({
       return { typing: { ...s.typing, [chatId]: next } };
     }),
 
-  reset: () => set({ chats: [], loaded: false, messages: {}, hasMore: {}, activeChatId: null, typing: {}, jump: null }),
+  reset: () => set({ query: '', chats: [], loaded: false, messages: {}, hasMore: {}, activeChatId: null, typing: {}, jump: null }),
 }));

@@ -23,9 +23,41 @@ const schema = z.object({
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.string().default('mailto:admin@example.com'),
 
+  // phone (login codes by SMS). Leave empty for test mode.
+  TWILIO_ACCOUNT_SID: z.string().optional(),
+  TWILIO_AUTH_TOKEN: z.string().optional(),
+  TWILIO_FROM: z.string().optional(),
+  // email (login codes). Any SMTP provider works: Gmail app password, Brevo, Resend, SES, Zoho ...
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().default(587),
+  SMTP_SECURE: z
+    .string()
+    .optional()
+    .transform((v) => v === 'true' || v === '1'), // true for port 465
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().optional(), // e.g. Hey Now BD <no-reply@yourdomain.com>
+  SHOW_OTP_IN_BROWSER: z
+    .string()
+    .optional()
+    .transform((v) => v === 'true' || v === '1'),
+
+  FIREBASE_SERVICE_ACCOUNT_PATH: z.string().optional(),
+  FIREBASE_SERVICE_ACCOUNT_JSON: z.string().optional(),
+
   TURN_URLS: z.string().optional(),
   TURN_USERNAME: z.string().optional(),
   TURN_CREDENTIAL: z.string().optional(),
+  // better than a fixed username/password: the same secret as coturn's `static-auth-secret`;
+  // the server then gives every call short-lived credentials
+  TURN_SECRET: z.string().optional(),
+  // address of your web version (e.g. https://chat.yourdomain.com). Invite pages then offer "Open in the browser".
+  WEB_APP_URL: z.string().optional(),
+  // GIF search (free key from https://developers.giphy.com). Empty = GIF search is off.
+  GIPHY_API_KEY: z.string().optional(),
+  // database connection pool
+  DB_POOL_MAX: z.coerce.number().default(10),
+  DB_KEEPALIVE_SECONDS: z.coerce.number().default(240), // 0 = off
 });
 
 export const env = schema.parse(process.env);

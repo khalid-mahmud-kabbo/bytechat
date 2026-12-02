@@ -20,8 +20,18 @@ export type ChatModel = runtime.Types.Result.DefaultSelection<Prisma.$ChatPayloa
 
 export type AggregateChat = {
   _count: ChatCountAggregateOutputType | null
+  _avg: ChatAvgAggregateOutputType | null
+  _sum: ChatSumAggregateOutputType | null
   _min: ChatMinAggregateOutputType | null
   _max: ChatMaxAggregateOutputType | null
+}
+
+export type ChatAvgAggregateOutputType = {
+  disappearAfterSec: number | null
+}
+
+export type ChatSumAggregateOutputType = {
+  disappearAfterSec: number | null
 }
 
 export type ChatMinAggregateOutputType = {
@@ -32,6 +42,11 @@ export type ChatMinAggregateOutputType = {
   description: string | null
   avatarUrl: string | null
   isSystem: boolean | null
+  isPublic: boolean | null
+  communityId: string | null
+  inviteCode: string | null
+  pinnedMessageId: string | null
+  disappearAfterSec: number | null
   createdById: string | null
   lastMessageId: string | null
   lastMessageAt: Date | null
@@ -47,6 +62,11 @@ export type ChatMaxAggregateOutputType = {
   description: string | null
   avatarUrl: string | null
   isSystem: boolean | null
+  isPublic: boolean | null
+  communityId: string | null
+  inviteCode: string | null
+  pinnedMessageId: string | null
+  disappearAfterSec: number | null
   createdById: string | null
   lastMessageId: string | null
   lastMessageAt: Date | null
@@ -62,6 +82,11 @@ export type ChatCountAggregateOutputType = {
   description: number
   avatarUrl: number
   isSystem: number
+  isPublic: number
+  communityId: number
+  inviteCode: number
+  pinnedMessageId: number
+  disappearAfterSec: number
   createdById: number
   lastMessageId: number
   lastMessageAt: number
@@ -71,6 +96,14 @@ export type ChatCountAggregateOutputType = {
 }
 
 
+export type ChatAvgAggregateInputType = {
+  disappearAfterSec?: true
+}
+
+export type ChatSumAggregateInputType = {
+  disappearAfterSec?: true
+}
+
 export type ChatMinAggregateInputType = {
   id?: true
   type?: true
@@ -79,6 +112,11 @@ export type ChatMinAggregateInputType = {
   description?: true
   avatarUrl?: true
   isSystem?: true
+  isPublic?: true
+  communityId?: true
+  inviteCode?: true
+  pinnedMessageId?: true
+  disappearAfterSec?: true
   createdById?: true
   lastMessageId?: true
   lastMessageAt?: true
@@ -94,6 +132,11 @@ export type ChatMaxAggregateInputType = {
   description?: true
   avatarUrl?: true
   isSystem?: true
+  isPublic?: true
+  communityId?: true
+  inviteCode?: true
+  pinnedMessageId?: true
+  disappearAfterSec?: true
   createdById?: true
   lastMessageId?: true
   lastMessageAt?: true
@@ -109,6 +152,11 @@ export type ChatCountAggregateInputType = {
   description?: true
   avatarUrl?: true
   isSystem?: true
+  isPublic?: true
+  communityId?: true
+  inviteCode?: true
+  pinnedMessageId?: true
+  disappearAfterSec?: true
   createdById?: true
   lastMessageId?: true
   lastMessageAt?: true
@@ -155,6 +203,18 @@ export type ChatAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: ChatAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: ChatSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: ChatMinAggregateInputType
@@ -185,6 +245,8 @@ export type ChatGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: ChatCountAggregateInputType | true
+  _avg?: ChatAvgAggregateInputType
+  _sum?: ChatSumAggregateInputType
   _min?: ChatMinAggregateInputType
   _max?: ChatMaxAggregateInputType
 }
@@ -197,12 +259,19 @@ export type ChatGroupByOutputType = {
   description: string | null
   avatarUrl: string | null
   isSystem: boolean
+  isPublic: boolean
+  communityId: string | null
+  inviteCode: string | null
+  pinnedMessageId: string | null
+  disappearAfterSec: number | null
   createdById: string | null
   lastMessageId: string | null
   lastMessageAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ChatCountAggregateOutputType | null
+  _avg: ChatAvgAggregateOutputType | null
+  _sum: ChatSumAggregateOutputType | null
   _min: ChatMinAggregateOutputType | null
   _max: ChatMaxAggregateOutputType | null
 }
@@ -233,6 +302,11 @@ export type ChatWhereInput = {
   description?: Prisma.StringNullableFilter<"Chat"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"Chat"> | string | null
   isSystem?: Prisma.BoolFilter<"Chat"> | boolean
+  isPublic?: Prisma.BoolFilter<"Chat"> | boolean
+  communityId?: Prisma.StringNullableFilter<"Chat"> | string | null
+  inviteCode?: Prisma.StringNullableFilter<"Chat"> | string | null
+  pinnedMessageId?: Prisma.StringNullableFilter<"Chat"> | string | null
+  disappearAfterSec?: Prisma.IntNullableFilter<"Chat"> | number | null
   createdById?: Prisma.StringNullableFilter<"Chat"> | string | null
   lastMessageId?: Prisma.StringNullableFilter<"Chat"> | string | null
   lastMessageAt?: Prisma.DateTimeNullableFilter<"Chat"> | Date | string | null
@@ -242,6 +316,8 @@ export type ChatWhereInput = {
   lastMessage?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
   members?: Prisma.ChatMemberListRelationFilter
   messages?: Prisma.MessageListRelationFilter
+  community?: Prisma.XOR<Prisma.ChatNullableScalarRelationFilter, Prisma.ChatWhereInput> | null
+  groups?: Prisma.ChatListRelationFilter
 }
 
 export type ChatOrderByWithRelationInput = {
@@ -252,6 +328,11 @@ export type ChatOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isSystem?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  communityId?: Prisma.SortOrderInput | Prisma.SortOrder
+  inviteCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  pinnedMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  disappearAfterSec?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -261,11 +342,14 @@ export type ChatOrderByWithRelationInput = {
   lastMessage?: Prisma.MessageOrderByWithRelationInput
   members?: Prisma.ChatMemberOrderByRelationAggregateInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
+  community?: Prisma.ChatOrderByWithRelationInput
+  groups?: Prisma.ChatOrderByRelationAggregateInput
 }
 
 export type ChatWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   directKey?: string
+  inviteCode?: string
   lastMessageId?: string
   AND?: Prisma.ChatWhereInput | Prisma.ChatWhereInput[]
   OR?: Prisma.ChatWhereInput[]
@@ -275,6 +359,10 @@ export type ChatWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Chat"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"Chat"> | string | null
   isSystem?: Prisma.BoolFilter<"Chat"> | boolean
+  isPublic?: Prisma.BoolFilter<"Chat"> | boolean
+  communityId?: Prisma.StringNullableFilter<"Chat"> | string | null
+  pinnedMessageId?: Prisma.StringNullableFilter<"Chat"> | string | null
+  disappearAfterSec?: Prisma.IntNullableFilter<"Chat"> | number | null
   createdById?: Prisma.StringNullableFilter<"Chat"> | string | null
   lastMessageAt?: Prisma.DateTimeNullableFilter<"Chat"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Chat"> | Date | string
@@ -283,7 +371,9 @@ export type ChatWhereUniqueInput = Prisma.AtLeast<{
   lastMessage?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
   members?: Prisma.ChatMemberListRelationFilter
   messages?: Prisma.MessageListRelationFilter
-}, "id" | "directKey" | "lastMessageId">
+  community?: Prisma.XOR<Prisma.ChatNullableScalarRelationFilter, Prisma.ChatWhereInput> | null
+  groups?: Prisma.ChatListRelationFilter
+}, "id" | "directKey" | "inviteCode" | "lastMessageId">
 
 export type ChatOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -293,14 +383,21 @@ export type ChatOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isSystem?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  communityId?: Prisma.SortOrderInput | Prisma.SortOrder
+  inviteCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  pinnedMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  disappearAfterSec?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ChatCountOrderByAggregateInput
+  _avg?: Prisma.ChatAvgOrderByAggregateInput
   _max?: Prisma.ChatMaxOrderByAggregateInput
   _min?: Prisma.ChatMinOrderByAggregateInput
+  _sum?: Prisma.ChatSumOrderByAggregateInput
 }
 
 export type ChatScalarWhereWithAggregatesInput = {
@@ -314,6 +411,11 @@ export type ChatScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Chat"> | string | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"Chat"> | string | null
   isSystem?: Prisma.BoolWithAggregatesFilter<"Chat"> | boolean
+  isPublic?: Prisma.BoolWithAggregatesFilter<"Chat"> | boolean
+  communityId?: Prisma.StringNullableWithAggregatesFilter<"Chat"> | string | null
+  inviteCode?: Prisma.StringNullableWithAggregatesFilter<"Chat"> | string | null
+  pinnedMessageId?: Prisma.StringNullableWithAggregatesFilter<"Chat"> | string | null
+  disappearAfterSec?: Prisma.IntNullableWithAggregatesFilter<"Chat"> | number | null
   createdById?: Prisma.StringNullableWithAggregatesFilter<"Chat"> | string | null
   lastMessageId?: Prisma.StringNullableWithAggregatesFilter<"Chat"> | string | null
   lastMessageAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Chat"> | Date | string | null
@@ -329,6 +431,10 @@ export type ChatCreateInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   lastMessageAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -336,6 +442,8 @@ export type ChatCreateInput = {
   lastMessage?: Prisma.MessageCreateNestedOneWithoutLastOfChatInput
   members?: Prisma.ChatMemberCreateNestedManyWithoutChatInput
   messages?: Prisma.MessageCreateNestedManyWithoutChatInput
+  community?: Prisma.ChatCreateNestedOneWithoutGroupsInput
+  groups?: Prisma.ChatCreateNestedManyWithoutCommunityInput
 }
 
 export type ChatUncheckedCreateInput = {
@@ -346,6 +454,11 @@ export type ChatUncheckedCreateInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  communityId?: string | null
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   createdById?: string | null
   lastMessageId?: string | null
   lastMessageAt?: Date | string | null
@@ -353,6 +466,7 @@ export type ChatUncheckedCreateInput = {
   updatedAt?: Date | string
   members?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutChatInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutChatInput
+  groups?: Prisma.ChatUncheckedCreateNestedManyWithoutCommunityInput
 }
 
 export type ChatUpdateInput = {
@@ -363,6 +477,10 @@ export type ChatUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -370,6 +488,8 @@ export type ChatUpdateInput = {
   lastMessage?: Prisma.MessageUpdateOneWithoutLastOfChatNestedInput
   members?: Prisma.ChatMemberUpdateManyWithoutChatNestedInput
   messages?: Prisma.MessageUpdateManyWithoutChatNestedInput
+  community?: Prisma.ChatUpdateOneWithoutGroupsNestedInput
+  groups?: Prisma.ChatUpdateManyWithoutCommunityNestedInput
 }
 
 export type ChatUncheckedUpdateInput = {
@@ -380,6 +500,11 @@ export type ChatUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -387,6 +512,7 @@ export type ChatUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ChatMemberUncheckedUpdateManyWithoutChatNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutChatNestedInput
+  groups?: Prisma.ChatUncheckedUpdateManyWithoutCommunityNestedInput
 }
 
 export type ChatCreateManyInput = {
@@ -397,6 +523,11 @@ export type ChatCreateManyInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  communityId?: string | null
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   createdById?: string | null
   lastMessageId?: string | null
   lastMessageAt?: Date | string | null
@@ -412,6 +543,10 @@ export type ChatUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -425,6 +560,11 @@ export type ChatUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -442,6 +582,11 @@ export type ChatOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type ChatNullableScalarRelationFilter = {
+  is?: Prisma.ChatWhereInput | null
+  isNot?: Prisma.ChatWhereInput | null
+}
+
 export type ChatCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
@@ -450,11 +595,20 @@ export type ChatCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   isSystem?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  communityId?: Prisma.SortOrder
+  inviteCode?: Prisma.SortOrder
+  pinnedMessageId?: Prisma.SortOrder
+  disappearAfterSec?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   lastMessageId?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ChatAvgOrderByAggregateInput = {
+  disappearAfterSec?: Prisma.SortOrder
 }
 
 export type ChatMaxOrderByAggregateInput = {
@@ -465,6 +619,11 @@ export type ChatMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   isSystem?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  communityId?: Prisma.SortOrder
+  inviteCode?: Prisma.SortOrder
+  pinnedMessageId?: Prisma.SortOrder
+  disappearAfterSec?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   lastMessageId?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
@@ -480,6 +639,11 @@ export type ChatMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   isSystem?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  communityId?: Prisma.SortOrder
+  inviteCode?: Prisma.SortOrder
+  pinnedMessageId?: Prisma.SortOrder
+  disappearAfterSec?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   lastMessageId?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
@@ -487,14 +651,13 @@ export type ChatMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type ChatSumOrderByAggregateInput = {
+  disappearAfterSec?: Prisma.SortOrder
+}
+
 export type ChatScalarRelationFilter = {
   is?: Prisma.ChatWhereInput
   isNot?: Prisma.ChatWhereInput
-}
-
-export type ChatNullableScalarRelationFilter = {
-  is?: Prisma.ChatWhereInput | null
-  isNot?: Prisma.ChatWhereInput | null
 }
 
 export type ChatCreateNestedManyWithoutCreatedByInput = {
@@ -539,8 +702,74 @@ export type ChatUncheckedUpdateManyWithoutCreatedByNestedInput = {
   deleteMany?: Prisma.ChatScalarWhereInput | Prisma.ChatScalarWhereInput[]
 }
 
+export type ChatCreateNestedOneWithoutGroupsInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutGroupsInput, Prisma.ChatUncheckedCreateWithoutGroupsInput>
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutGroupsInput
+  connect?: Prisma.ChatWhereUniqueInput
+}
+
+export type ChatCreateNestedManyWithoutCommunityInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutCommunityInput, Prisma.ChatUncheckedCreateWithoutCommunityInput> | Prisma.ChatCreateWithoutCommunityInput[] | Prisma.ChatUncheckedCreateWithoutCommunityInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutCommunityInput | Prisma.ChatCreateOrConnectWithoutCommunityInput[]
+  createMany?: Prisma.ChatCreateManyCommunityInputEnvelope
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+}
+
+export type ChatUncheckedCreateNestedManyWithoutCommunityInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutCommunityInput, Prisma.ChatUncheckedCreateWithoutCommunityInput> | Prisma.ChatCreateWithoutCommunityInput[] | Prisma.ChatUncheckedCreateWithoutCommunityInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutCommunityInput | Prisma.ChatCreateOrConnectWithoutCommunityInput[]
+  createMany?: Prisma.ChatCreateManyCommunityInputEnvelope
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+}
+
 export type EnumChatTypeFieldUpdateOperationsInput = {
   set?: $Enums.ChatType
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type ChatUpdateOneWithoutGroupsNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutGroupsInput, Prisma.ChatUncheckedCreateWithoutGroupsInput>
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutGroupsInput
+  upsert?: Prisma.ChatUpsertWithoutGroupsInput
+  disconnect?: Prisma.ChatWhereInput | boolean
+  delete?: Prisma.ChatWhereInput | boolean
+  connect?: Prisma.ChatWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ChatUpdateToOneWithWhereWithoutGroupsInput, Prisma.ChatUpdateWithoutGroupsInput>, Prisma.ChatUncheckedUpdateWithoutGroupsInput>
+}
+
+export type ChatUpdateManyWithoutCommunityNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutCommunityInput, Prisma.ChatUncheckedCreateWithoutCommunityInput> | Prisma.ChatCreateWithoutCommunityInput[] | Prisma.ChatUncheckedCreateWithoutCommunityInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutCommunityInput | Prisma.ChatCreateOrConnectWithoutCommunityInput[]
+  upsert?: Prisma.ChatUpsertWithWhereUniqueWithoutCommunityInput | Prisma.ChatUpsertWithWhereUniqueWithoutCommunityInput[]
+  createMany?: Prisma.ChatCreateManyCommunityInputEnvelope
+  set?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  disconnect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  delete?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  update?: Prisma.ChatUpdateWithWhereUniqueWithoutCommunityInput | Prisma.ChatUpdateWithWhereUniqueWithoutCommunityInput[]
+  updateMany?: Prisma.ChatUpdateManyWithWhereWithoutCommunityInput | Prisma.ChatUpdateManyWithWhereWithoutCommunityInput[]
+  deleteMany?: Prisma.ChatScalarWhereInput | Prisma.ChatScalarWhereInput[]
+}
+
+export type ChatUncheckedUpdateManyWithoutCommunityNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutCommunityInput, Prisma.ChatUncheckedCreateWithoutCommunityInput> | Prisma.ChatCreateWithoutCommunityInput[] | Prisma.ChatUncheckedCreateWithoutCommunityInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutCommunityInput | Prisma.ChatCreateOrConnectWithoutCommunityInput[]
+  upsert?: Prisma.ChatUpsertWithWhereUniqueWithoutCommunityInput | Prisma.ChatUpsertWithWhereUniqueWithoutCommunityInput[]
+  createMany?: Prisma.ChatCreateManyCommunityInputEnvelope
+  set?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  disconnect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  delete?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  update?: Prisma.ChatUpdateWithWhereUniqueWithoutCommunityInput | Prisma.ChatUpdateWithWhereUniqueWithoutCommunityInput[]
+  updateMany?: Prisma.ChatUpdateManyWithWhereWithoutCommunityInput | Prisma.ChatUpdateManyWithWhereWithoutCommunityInput[]
+  deleteMany?: Prisma.ChatScalarWhereInput | Prisma.ChatScalarWhereInput[]
 }
 
 export type ChatCreateNestedOneWithoutMembersInput = {
@@ -611,12 +840,18 @@ export type ChatCreateWithoutCreatedByInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   lastMessageAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lastMessage?: Prisma.MessageCreateNestedOneWithoutLastOfChatInput
   members?: Prisma.ChatMemberCreateNestedManyWithoutChatInput
   messages?: Prisma.MessageCreateNestedManyWithoutChatInput
+  community?: Prisma.ChatCreateNestedOneWithoutGroupsInput
+  groups?: Prisma.ChatCreateNestedManyWithoutCommunityInput
 }
 
 export type ChatUncheckedCreateWithoutCreatedByInput = {
@@ -627,12 +862,18 @@ export type ChatUncheckedCreateWithoutCreatedByInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  communityId?: string | null
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   lastMessageId?: string | null
   lastMessageAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutChatInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutChatInput
+  groups?: Prisma.ChatUncheckedCreateNestedManyWithoutCommunityInput
 }
 
 export type ChatCreateOrConnectWithoutCreatedByInput = {
@@ -672,11 +913,190 @@ export type ChatScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Chat"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"Chat"> | string | null
   isSystem?: Prisma.BoolFilter<"Chat"> | boolean
+  isPublic?: Prisma.BoolFilter<"Chat"> | boolean
+  communityId?: Prisma.StringNullableFilter<"Chat"> | string | null
+  inviteCode?: Prisma.StringNullableFilter<"Chat"> | string | null
+  pinnedMessageId?: Prisma.StringNullableFilter<"Chat"> | string | null
+  disappearAfterSec?: Prisma.IntNullableFilter<"Chat"> | number | null
   createdById?: Prisma.StringNullableFilter<"Chat"> | string | null
   lastMessageId?: Prisma.StringNullableFilter<"Chat"> | string | null
   lastMessageAt?: Prisma.DateTimeNullableFilter<"Chat"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Chat"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Chat"> | Date | string
+}
+
+export type ChatCreateWithoutGroupsInput = {
+  id?: string
+  type: $Enums.ChatType
+  directKey?: string | null
+  name?: string | null
+  description?: string | null
+  avatarUrl?: string | null
+  isSystem?: boolean
+  isPublic?: boolean
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
+  lastMessageAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy?: Prisma.UserCreateNestedOneWithoutChatsCreatedInput
+  lastMessage?: Prisma.MessageCreateNestedOneWithoutLastOfChatInput
+  members?: Prisma.ChatMemberCreateNestedManyWithoutChatInput
+  messages?: Prisma.MessageCreateNestedManyWithoutChatInput
+  community?: Prisma.ChatCreateNestedOneWithoutGroupsInput
+}
+
+export type ChatUncheckedCreateWithoutGroupsInput = {
+  id?: string
+  type: $Enums.ChatType
+  directKey?: string | null
+  name?: string | null
+  description?: string | null
+  avatarUrl?: string | null
+  isSystem?: boolean
+  isPublic?: boolean
+  communityId?: string | null
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
+  createdById?: string | null
+  lastMessageId?: string | null
+  lastMessageAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutChatInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutChatInput
+}
+
+export type ChatCreateOrConnectWithoutGroupsInput = {
+  where: Prisma.ChatWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChatCreateWithoutGroupsInput, Prisma.ChatUncheckedCreateWithoutGroupsInput>
+}
+
+export type ChatCreateWithoutCommunityInput = {
+  id?: string
+  type: $Enums.ChatType
+  directKey?: string | null
+  name?: string | null
+  description?: string | null
+  avatarUrl?: string | null
+  isSystem?: boolean
+  isPublic?: boolean
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
+  lastMessageAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy?: Prisma.UserCreateNestedOneWithoutChatsCreatedInput
+  lastMessage?: Prisma.MessageCreateNestedOneWithoutLastOfChatInput
+  members?: Prisma.ChatMemberCreateNestedManyWithoutChatInput
+  messages?: Prisma.MessageCreateNestedManyWithoutChatInput
+  groups?: Prisma.ChatCreateNestedManyWithoutCommunityInput
+}
+
+export type ChatUncheckedCreateWithoutCommunityInput = {
+  id?: string
+  type: $Enums.ChatType
+  directKey?: string | null
+  name?: string | null
+  description?: string | null
+  avatarUrl?: string | null
+  isSystem?: boolean
+  isPublic?: boolean
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
+  createdById?: string | null
+  lastMessageId?: string | null
+  lastMessageAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutChatInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutChatInput
+  groups?: Prisma.ChatUncheckedCreateNestedManyWithoutCommunityInput
+}
+
+export type ChatCreateOrConnectWithoutCommunityInput = {
+  where: Prisma.ChatWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChatCreateWithoutCommunityInput, Prisma.ChatUncheckedCreateWithoutCommunityInput>
+}
+
+export type ChatCreateManyCommunityInputEnvelope = {
+  data: Prisma.ChatCreateManyCommunityInput | Prisma.ChatCreateManyCommunityInput[]
+  skipDuplicates?: boolean
+}
+
+export type ChatUpsertWithoutGroupsInput = {
+  update: Prisma.XOR<Prisma.ChatUpdateWithoutGroupsInput, Prisma.ChatUncheckedUpdateWithoutGroupsInput>
+  create: Prisma.XOR<Prisma.ChatCreateWithoutGroupsInput, Prisma.ChatUncheckedCreateWithoutGroupsInput>
+  where?: Prisma.ChatWhereInput
+}
+
+export type ChatUpdateToOneWithWhereWithoutGroupsInput = {
+  where?: Prisma.ChatWhereInput
+  data: Prisma.XOR<Prisma.ChatUpdateWithoutGroupsInput, Prisma.ChatUncheckedUpdateWithoutGroupsInput>
+}
+
+export type ChatUpdateWithoutGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumChatTypeFieldUpdateOperationsInput | $Enums.ChatType
+  directKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneWithoutChatsCreatedNestedInput
+  lastMessage?: Prisma.MessageUpdateOneWithoutLastOfChatNestedInput
+  members?: Prisma.ChatMemberUpdateManyWithoutChatNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutChatNestedInput
+  community?: Prisma.ChatUpdateOneWithoutGroupsNestedInput
+}
+
+export type ChatUncheckedUpdateWithoutGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumChatTypeFieldUpdateOperationsInput | $Enums.ChatType
+  directKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ChatMemberUncheckedUpdateManyWithoutChatNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutChatNestedInput
+}
+
+export type ChatUpsertWithWhereUniqueWithoutCommunityInput = {
+  where: Prisma.ChatWhereUniqueInput
+  update: Prisma.XOR<Prisma.ChatUpdateWithoutCommunityInput, Prisma.ChatUncheckedUpdateWithoutCommunityInput>
+  create: Prisma.XOR<Prisma.ChatCreateWithoutCommunityInput, Prisma.ChatUncheckedCreateWithoutCommunityInput>
+}
+
+export type ChatUpdateWithWhereUniqueWithoutCommunityInput = {
+  where: Prisma.ChatWhereUniqueInput
+  data: Prisma.XOR<Prisma.ChatUpdateWithoutCommunityInput, Prisma.ChatUncheckedUpdateWithoutCommunityInput>
+}
+
+export type ChatUpdateManyWithWhereWithoutCommunityInput = {
+  where: Prisma.ChatScalarWhereInput
+  data: Prisma.XOR<Prisma.ChatUpdateManyMutationInput, Prisma.ChatUncheckedUpdateManyWithoutCommunityInput>
 }
 
 export type ChatCreateWithoutMembersInput = {
@@ -687,12 +1107,18 @@ export type ChatCreateWithoutMembersInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   lastMessageAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutChatsCreatedInput
   lastMessage?: Prisma.MessageCreateNestedOneWithoutLastOfChatInput
   messages?: Prisma.MessageCreateNestedManyWithoutChatInput
+  community?: Prisma.ChatCreateNestedOneWithoutGroupsInput
+  groups?: Prisma.ChatCreateNestedManyWithoutCommunityInput
 }
 
 export type ChatUncheckedCreateWithoutMembersInput = {
@@ -703,12 +1129,18 @@ export type ChatUncheckedCreateWithoutMembersInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  communityId?: string | null
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   createdById?: string | null
   lastMessageId?: string | null
   lastMessageAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutChatInput
+  groups?: Prisma.ChatUncheckedCreateNestedManyWithoutCommunityInput
 }
 
 export type ChatCreateOrConnectWithoutMembersInput = {
@@ -735,12 +1167,18 @@ export type ChatUpdateWithoutMembersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutChatsCreatedNestedInput
   lastMessage?: Prisma.MessageUpdateOneWithoutLastOfChatNestedInput
   messages?: Prisma.MessageUpdateManyWithoutChatNestedInput
+  community?: Prisma.ChatUpdateOneWithoutGroupsNestedInput
+  groups?: Prisma.ChatUpdateManyWithoutCommunityNestedInput
 }
 
 export type ChatUncheckedUpdateWithoutMembersInput = {
@@ -751,12 +1189,18 @@ export type ChatUncheckedUpdateWithoutMembersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutChatNestedInput
+  groups?: Prisma.ChatUncheckedUpdateManyWithoutCommunityNestedInput
 }
 
 export type ChatCreateWithoutMessagesInput = {
@@ -767,12 +1211,18 @@ export type ChatCreateWithoutMessagesInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   lastMessageAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutChatsCreatedInput
   lastMessage?: Prisma.MessageCreateNestedOneWithoutLastOfChatInput
   members?: Prisma.ChatMemberCreateNestedManyWithoutChatInput
+  community?: Prisma.ChatCreateNestedOneWithoutGroupsInput
+  groups?: Prisma.ChatCreateNestedManyWithoutCommunityInput
 }
 
 export type ChatUncheckedCreateWithoutMessagesInput = {
@@ -783,12 +1233,18 @@ export type ChatUncheckedCreateWithoutMessagesInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  communityId?: string | null
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   createdById?: string | null
   lastMessageId?: string | null
   lastMessageAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutChatInput
+  groups?: Prisma.ChatUncheckedCreateNestedManyWithoutCommunityInput
 }
 
 export type ChatCreateOrConnectWithoutMessagesInput = {
@@ -804,12 +1260,18 @@ export type ChatCreateWithoutLastMessageInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   lastMessageAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutChatsCreatedInput
   members?: Prisma.ChatMemberCreateNestedManyWithoutChatInput
   messages?: Prisma.MessageCreateNestedManyWithoutChatInput
+  community?: Prisma.ChatCreateNestedOneWithoutGroupsInput
+  groups?: Prisma.ChatCreateNestedManyWithoutCommunityInput
 }
 
 export type ChatUncheckedCreateWithoutLastMessageInput = {
@@ -820,12 +1282,18 @@ export type ChatUncheckedCreateWithoutLastMessageInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  communityId?: string | null
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   createdById?: string | null
   lastMessageAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutChatInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutChatInput
+  groups?: Prisma.ChatUncheckedCreateNestedManyWithoutCommunityInput
 }
 
 export type ChatCreateOrConnectWithoutLastMessageInput = {
@@ -852,12 +1320,18 @@ export type ChatUpdateWithoutMessagesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutChatsCreatedNestedInput
   lastMessage?: Prisma.MessageUpdateOneWithoutLastOfChatNestedInput
   members?: Prisma.ChatMemberUpdateManyWithoutChatNestedInput
+  community?: Prisma.ChatUpdateOneWithoutGroupsNestedInput
+  groups?: Prisma.ChatUpdateManyWithoutCommunityNestedInput
 }
 
 export type ChatUncheckedUpdateWithoutMessagesInput = {
@@ -868,12 +1342,18 @@ export type ChatUncheckedUpdateWithoutMessagesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ChatMemberUncheckedUpdateManyWithoutChatNestedInput
+  groups?: Prisma.ChatUncheckedUpdateManyWithoutCommunityNestedInput
 }
 
 export type ChatUpsertWithoutLastMessageInput = {
@@ -895,12 +1375,18 @@ export type ChatUpdateWithoutLastMessageInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutChatsCreatedNestedInput
   members?: Prisma.ChatMemberUpdateManyWithoutChatNestedInput
   messages?: Prisma.MessageUpdateManyWithoutChatNestedInput
+  community?: Prisma.ChatUpdateOneWithoutGroupsNestedInput
+  groups?: Prisma.ChatUpdateManyWithoutCommunityNestedInput
 }
 
 export type ChatUncheckedUpdateWithoutLastMessageInput = {
@@ -911,12 +1397,18 @@ export type ChatUncheckedUpdateWithoutLastMessageInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ChatMemberUncheckedUpdateManyWithoutChatNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutChatNestedInput
+  groups?: Prisma.ChatUncheckedUpdateManyWithoutCommunityNestedInput
 }
 
 export type ChatCreateManyCreatedByInput = {
@@ -927,6 +1419,11 @@ export type ChatCreateManyCreatedByInput = {
   description?: string | null
   avatarUrl?: string | null
   isSystem?: boolean
+  isPublic?: boolean
+  communityId?: string | null
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
   lastMessageId?: string | null
   lastMessageAt?: Date | string | null
   createdAt?: Date | string
@@ -941,12 +1438,18 @@ export type ChatUpdateWithoutCreatedByInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastMessage?: Prisma.MessageUpdateOneWithoutLastOfChatNestedInput
   members?: Prisma.ChatMemberUpdateManyWithoutChatNestedInput
   messages?: Prisma.MessageUpdateManyWithoutChatNestedInput
+  community?: Prisma.ChatUpdateOneWithoutGroupsNestedInput
+  groups?: Prisma.ChatUpdateManyWithoutCommunityNestedInput
 }
 
 export type ChatUncheckedUpdateWithoutCreatedByInput = {
@@ -957,12 +1460,18 @@ export type ChatUncheckedUpdateWithoutCreatedByInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ChatMemberUncheckedUpdateManyWithoutChatNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutChatNestedInput
+  groups?: Prisma.ChatUncheckedUpdateManyWithoutCommunityNestedInput
 }
 
 export type ChatUncheckedUpdateManyWithoutCreatedByInput = {
@@ -973,6 +1482,93 @@ export type ChatUncheckedUpdateManyWithoutCreatedByInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  communityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ChatCreateManyCommunityInput = {
+  id?: string
+  type: $Enums.ChatType
+  directKey?: string | null
+  name?: string | null
+  description?: string | null
+  avatarUrl?: string | null
+  isSystem?: boolean
+  isPublic?: boolean
+  inviteCode?: string | null
+  pinnedMessageId?: string | null
+  disappearAfterSec?: number | null
+  createdById?: string | null
+  lastMessageId?: string | null
+  lastMessageAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ChatUpdateWithoutCommunityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumChatTypeFieldUpdateOperationsInput | $Enums.ChatType
+  directKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneWithoutChatsCreatedNestedInput
+  lastMessage?: Prisma.MessageUpdateOneWithoutLastOfChatNestedInput
+  members?: Prisma.ChatMemberUpdateManyWithoutChatNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutChatNestedInput
+  groups?: Prisma.ChatUpdateManyWithoutCommunityNestedInput
+}
+
+export type ChatUncheckedUpdateWithoutCommunityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumChatTypeFieldUpdateOperationsInput | $Enums.ChatType
+  directKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ChatMemberUncheckedUpdateManyWithoutChatNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutChatNestedInput
+  groups?: Prisma.ChatUncheckedUpdateManyWithoutCommunityNestedInput
+}
+
+export type ChatUncheckedUpdateManyWithoutCommunityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumChatTypeFieldUpdateOperationsInput | $Enums.ChatType
+  directKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinnedMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disappearAfterSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -987,11 +1583,13 @@ export type ChatUncheckedUpdateManyWithoutCreatedByInput = {
 export type ChatCountOutputType = {
   members: number
   messages: number
+  groups: number
 }
 
 export type ChatCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | ChatCountOutputTypeCountMembersArgs
   messages?: boolean | ChatCountOutputTypeCountMessagesArgs
+  groups?: boolean | ChatCountOutputTypeCountGroupsArgs
 }
 
 /**
@@ -1018,6 +1616,13 @@ export type ChatCountOutputTypeCountMessagesArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.MessageWhereInput
 }
 
+/**
+ * ChatCountOutputType without action
+ */
+export type ChatCountOutputTypeCountGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatWhereInput
+}
+
 
 export type ChatSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1027,6 +1632,11 @@ export type ChatSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   avatarUrl?: boolean
   isSystem?: boolean
+  isPublic?: boolean
+  communityId?: boolean
+  inviteCode?: boolean
+  pinnedMessageId?: boolean
+  disappearAfterSec?: boolean
   createdById?: boolean
   lastMessageId?: boolean
   lastMessageAt?: boolean
@@ -1036,6 +1646,8 @@ export type ChatSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   lastMessage?: boolean | Prisma.Chat$lastMessageArgs<ExtArgs>
   members?: boolean | Prisma.Chat$membersArgs<ExtArgs>
   messages?: boolean | Prisma.Chat$messagesArgs<ExtArgs>
+  community?: boolean | Prisma.Chat$communityArgs<ExtArgs>
+  groups?: boolean | Prisma.Chat$groupsArgs<ExtArgs>
   _count?: boolean | Prisma.ChatCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["chat"]>
 
@@ -1047,6 +1659,11 @@ export type ChatSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   avatarUrl?: boolean
   isSystem?: boolean
+  isPublic?: boolean
+  communityId?: boolean
+  inviteCode?: boolean
+  pinnedMessageId?: boolean
+  disappearAfterSec?: boolean
   createdById?: boolean
   lastMessageId?: boolean
   lastMessageAt?: boolean
@@ -1054,6 +1671,7 @@ export type ChatSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   createdBy?: boolean | Prisma.Chat$createdByArgs<ExtArgs>
   lastMessage?: boolean | Prisma.Chat$lastMessageArgs<ExtArgs>
+  community?: boolean | Prisma.Chat$communityArgs<ExtArgs>
 }, ExtArgs["result"]["chat"]>
 
 export type ChatSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1064,6 +1682,11 @@ export type ChatSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   avatarUrl?: boolean
   isSystem?: boolean
+  isPublic?: boolean
+  communityId?: boolean
+  inviteCode?: boolean
+  pinnedMessageId?: boolean
+  disappearAfterSec?: boolean
   createdById?: boolean
   lastMessageId?: boolean
   lastMessageAt?: boolean
@@ -1071,6 +1694,7 @@ export type ChatSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   createdBy?: boolean | Prisma.Chat$createdByArgs<ExtArgs>
   lastMessage?: boolean | Prisma.Chat$lastMessageArgs<ExtArgs>
+  community?: boolean | Prisma.Chat$communityArgs<ExtArgs>
 }, ExtArgs["result"]["chat"]>
 
 export type ChatSelectScalar = {
@@ -1081,6 +1705,11 @@ export type ChatSelectScalar = {
   description?: boolean
   avatarUrl?: boolean
   isSystem?: boolean
+  isPublic?: boolean
+  communityId?: boolean
+  inviteCode?: boolean
+  pinnedMessageId?: boolean
+  disappearAfterSec?: boolean
   createdById?: boolean
   lastMessageId?: boolean
   lastMessageAt?: boolean
@@ -1088,21 +1717,25 @@ export type ChatSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ChatOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "directKey" | "name" | "description" | "avatarUrl" | "isSystem" | "createdById" | "lastMessageId" | "lastMessageAt" | "createdAt" | "updatedAt", ExtArgs["result"]["chat"]>
+export type ChatOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "directKey" | "name" | "description" | "avatarUrl" | "isSystem" | "isPublic" | "communityId" | "inviteCode" | "pinnedMessageId" | "disappearAfterSec" | "createdById" | "lastMessageId" | "lastMessageAt" | "createdAt" | "updatedAt", ExtArgs["result"]["chat"]>
 export type ChatInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.Chat$createdByArgs<ExtArgs>
   lastMessage?: boolean | Prisma.Chat$lastMessageArgs<ExtArgs>
   members?: boolean | Prisma.Chat$membersArgs<ExtArgs>
   messages?: boolean | Prisma.Chat$messagesArgs<ExtArgs>
+  community?: boolean | Prisma.Chat$communityArgs<ExtArgs>
+  groups?: boolean | Prisma.Chat$groupsArgs<ExtArgs>
   _count?: boolean | Prisma.ChatCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ChatIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.Chat$createdByArgs<ExtArgs>
   lastMessage?: boolean | Prisma.Chat$lastMessageArgs<ExtArgs>
+  community?: boolean | Prisma.Chat$communityArgs<ExtArgs>
 }
 export type ChatIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.Chat$createdByArgs<ExtArgs>
   lastMessage?: boolean | Prisma.Chat$lastMessageArgs<ExtArgs>
+  community?: boolean | Prisma.Chat$communityArgs<ExtArgs>
 }
 
 export type $ChatPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1112,6 +1745,8 @@ export type $ChatPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     lastMessage: Prisma.$MessagePayload<ExtArgs> | null
     members: Prisma.$ChatMemberPayload<ExtArgs>[]
     messages: Prisma.$MessagePayload<ExtArgs>[]
+    community: Prisma.$ChatPayload<ExtArgs> | null
+    groups: Prisma.$ChatPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1121,6 +1756,11 @@ export type $ChatPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     description: string | null
     avatarUrl: string | null
     isSystem: boolean
+    isPublic: boolean
+    communityId: string | null
+    inviteCode: string | null
+    pinnedMessageId: string | null
+    disappearAfterSec: number | null
     createdById: string | null
     lastMessageId: string | null
     lastMessageAt: Date | null
@@ -1524,6 +2164,8 @@ export interface Prisma__ChatClient<T, Null = never, ExtArgs extends runtime.Typ
   lastMessage<T extends Prisma.Chat$lastMessageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chat$lastMessageArgs<ExtArgs>>): Prisma.Prisma__MessageClient<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   members<T extends Prisma.Chat$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chat$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   messages<T extends Prisma.Chat$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chat$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  community<T extends Prisma.Chat$communityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chat$communityArgs<ExtArgs>>): Prisma.Prisma__ChatClient<runtime.Types.Result.GetResult<Prisma.$ChatPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  groups<T extends Prisma.Chat$groupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chat$groupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1560,6 +2202,11 @@ export interface ChatFieldRefs {
   readonly description: Prisma.FieldRef<"Chat", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"Chat", 'String'>
   readonly isSystem: Prisma.FieldRef<"Chat", 'Boolean'>
+  readonly isPublic: Prisma.FieldRef<"Chat", 'Boolean'>
+  readonly communityId: Prisma.FieldRef<"Chat", 'String'>
+  readonly inviteCode: Prisma.FieldRef<"Chat", 'String'>
+  readonly pinnedMessageId: Prisma.FieldRef<"Chat", 'String'>
+  readonly disappearAfterSec: Prisma.FieldRef<"Chat", 'Int'>
   readonly createdById: Prisma.FieldRef<"Chat", 'String'>
   readonly lastMessageId: Prisma.FieldRef<"Chat", 'String'>
   readonly lastMessageAt: Prisma.FieldRef<"Chat", 'DateTime'>
@@ -2049,6 +2696,49 @@ export type Chat$messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * Chat.community
+ */
+export type Chat$communityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Chat
+   */
+  select?: Prisma.ChatSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Chat
+   */
+  omit?: Prisma.ChatOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatInclude<ExtArgs> | null
+  where?: Prisma.ChatWhereInput
+}
+
+/**
+ * Chat.groups
+ */
+export type Chat$groupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Chat
+   */
+  select?: Prisma.ChatSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Chat
+   */
+  omit?: Prisma.ChatOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatInclude<ExtArgs> | null
+  where?: Prisma.ChatWhereInput
+  orderBy?: Prisma.ChatOrderByWithRelationInput | Prisma.ChatOrderByWithRelationInput[]
+  cursor?: Prisma.ChatWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatScalarFieldEnum | Prisma.ChatScalarFieldEnum[]
 }
 
 /**

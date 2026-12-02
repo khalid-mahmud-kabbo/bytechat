@@ -3,9 +3,12 @@
 import { useEffect, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
 import Avatar from './Avatar';
+import InviteJoin from './InviteJoin';
 import { api } from '@/lib/api';
+import { parseInviteCode } from '@/lib/invite';
 import { useChatStore } from '@/lib/chat-store';
 import type { Chat, LiteUser } from '@/lib/types';
+import { contactOf, displayName } from '@/lib/types';
 
 type Props = {
   mode: 'chat' | 'add'; // 'add' = add members to an existing group
@@ -15,7 +18,8 @@ type Props = {
 };
 
 export default function NewChatModal({ mode, chatId, excludeIds = [], onClose }: Props) {
-  const [tab, setTab] = useState<'direct' | 'group'>('direct');
+  const [tab, setTab] = useState<'direct' | 'group' | 'link'>('direct');
+  const [linkText, setLinkText] = useState('');
   const [q, setQ] = useState('');
   const [results, setResults] = useState<LiteUser[]>([]);
   const [picked, setPicked] = useState<LiteUser[]>([]);
@@ -97,15 +101,15 @@ export default function NewChatModal({ mode, chatId, excludeIds = [], onClose }:
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold">{mode === 'add' ? 'Add members' : tab === 'direct' ? 'New chat' : 'New group'}</h2>
+          <h2 className="text-lg font-bold">{mode === 'add' ? 'Add members' : tab === 'direct' ? 'New chat' : tab === 'group' ? 'New group' : 'Join with invite link'}</h2>
           <button onClick={onClose} aria-label="Close" className="rounded-full p-1.5 hover:bg-soft">
             <X size={20} />
           </button>
         </div>
 
         {mode === 'chat' && (
-          <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-app p-1 text-sm font-medium">
-            {(['direct', 'group'] as const).map((t) => (
+          <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-app p-1 text-sm font-medium">
+            {(['direct', 'group', 'link'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => {
@@ -114,9 +118,26 @@ export default function NewChatModal({ mode, chatId, excludeIds = [], onClose }:
                 }}
                 className={`rounded-lg py-2 ${tab === t ? 'bg-panel shadow-sm' : 'text-muted'}`}
               >
-                {t === 'direct' ? 'Chat' : 'Group'}
+                {t === 'direct' ? 'Chat' : t === 'group' ? 'Group' : 'Join link'}
               </button>
             ))}
+          </div>
+        )}
+
+        {mode === 'chat' && tab === 'link' && (
+          <div className="space-y-3">
+            <input
+              autoFocus
+              value={linkText}
+              onChange={(e) => setLinkText(e.target.value)}
+              placeholder="Paste the invite link or code"
+              className="h-11 w-full rounded-xl border border-line bg-app px-3 outline-none focus:border-brand"
+            />
+            {parseInviteCode(linkText) ? (
+              <InviteJoin code={parseInviteCode(linkText)!} onJoined={(chat) => open(chat)} />
+            ) : (
+              linkText.trim() && <p className="text-sm text-muted">That does not look like an invite link.</p>
+            )}
           </div>
         )}
 
@@ -138,19 +159,20 @@ export default function NewChatModal({ mode, chatId, excludeIds = [], onClose }:
                 onClick={() => toggle(u)}
                 className="flex items-center gap-1 rounded-full bg-soft px-3 py-1 text-sm"
               >
-                {u.name ?? u.phone} <X size={14} />
+                {displayName(u)} <X size={14} />
               </button>
             ))}
           </div>
         )}
 
+        {tab !== 'link' && (<>
         <label className="mb-2 flex h-11 items-center gap-2 rounded-xl bg-app px-3 text-muted">
           <Search size={18} />
           <input
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by name or phone number"
+            placeholder="Search by name, phone or email"
             className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
           />
         </label>
@@ -165,10 +187,10 @@ export default function NewChatModal({ mode, chatId, excludeIds = [], onClose }:
                 onClick={() => (multi ? toggle(u) : startDirect(u))}
                 className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-soft"
               >
-                <Avatar name={u.name ?? u.phone} src={u.avatarUrl} size={40} />
+                <Avatar name={displayName(u)} src={u.avatarUrl} size={40} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-medium">{u.name ?? u.phone}</div>
-                  <div className="truncate text-xs text-muted">{u.name ? u.phone : u.about}</div>
+                  <div className="truncate font-medium">{displayName(u)}</div>
+                  <div className="truncate text-xs text-muted">{u.name ? contactOf(u) : u.about}</div>
                 </div>
                 {multi && on && <Check size={18} className="text-brand" />}
               </button>
@@ -181,8 +203,9 @@ export default function NewChatModal({ mode, chatId, excludeIds = [], onClose }:
         </div>
 
         {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
+        </>)}
 
-        {multi && (
+        {multi && tab !== 'link' && (
           <button
             disabled={!canSubmit || busy}
             onClick={submitMulti}

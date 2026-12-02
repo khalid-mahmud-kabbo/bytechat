@@ -6,6 +6,7 @@ import Avatar from './Avatar';
 import { api } from '@/lib/api';
 import { messagePreview } from '@/lib/format';
 import { useChatStore } from '@/lib/chat-store';
+import { canPost } from '@/lib/types';
 import type { Message } from '@/lib/types';
 
 export default function ForwardModal({ message, onClose }: { message: Message; onClose: () => void }) {
@@ -16,7 +17,7 @@ export default function ForwardModal({ message, onClose }: { message: Message; o
   const [error, setError] = useState('');
 
   const list = useMemo(
-    () => chats.filter((c) => !c.archivedAt && c.title.toLowerCase().includes(q.trim().toLowerCase())),
+    () => chats.filter((c) => !c.archivedAt && canPost(c) && c.type !== 'COMMUNITY' && c.title.toLowerCase().includes(q.trim().toLowerCase())),
     [chats, q],
   );
 

@@ -27,6 +27,9 @@ export type AggregateUser = {
 export type UserMinAggregateOutputType = {
   id: string | null
   phone: string | null
+  email: string | null
+  hideLastSeen: boolean | null
+  hideReadReceipts: boolean | null
   name: string | null
   about: string | null
   avatarUrl: string | null
@@ -34,6 +37,7 @@ export type UserMinAggregateOutputType = {
   isBanned: boolean | null
   isOnline: boolean | null
   lastSeenAt: Date | null
+  deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -41,6 +45,9 @@ export type UserMinAggregateOutputType = {
 export type UserMaxAggregateOutputType = {
   id: string | null
   phone: string | null
+  email: string | null
+  hideLastSeen: boolean | null
+  hideReadReceipts: boolean | null
   name: string | null
   about: string | null
   avatarUrl: string | null
@@ -48,6 +55,7 @@ export type UserMaxAggregateOutputType = {
   isBanned: boolean | null
   isOnline: boolean | null
   lastSeenAt: Date | null
+  deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -55,6 +63,9 @@ export type UserMaxAggregateOutputType = {
 export type UserCountAggregateOutputType = {
   id: number
   phone: number
+  email: number
+  hideLastSeen: number
+  hideReadReceipts: number
   name: number
   about: number
   avatarUrl: number
@@ -62,6 +73,7 @@ export type UserCountAggregateOutputType = {
   isBanned: number
   isOnline: number
   lastSeenAt: number
+  deletedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -71,6 +83,9 @@ export type UserCountAggregateOutputType = {
 export type UserMinAggregateInputType = {
   id?: true
   phone?: true
+  email?: true
+  hideLastSeen?: true
+  hideReadReceipts?: true
   name?: true
   about?: true
   avatarUrl?: true
@@ -78,6 +93,7 @@ export type UserMinAggregateInputType = {
   isBanned?: true
   isOnline?: true
   lastSeenAt?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -85,6 +101,9 @@ export type UserMinAggregateInputType = {
 export type UserMaxAggregateInputType = {
   id?: true
   phone?: true
+  email?: true
+  hideLastSeen?: true
+  hideReadReceipts?: true
   name?: true
   about?: true
   avatarUrl?: true
@@ -92,6 +111,7 @@ export type UserMaxAggregateInputType = {
   isBanned?: true
   isOnline?: true
   lastSeenAt?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -99,6 +119,9 @@ export type UserMaxAggregateInputType = {
 export type UserCountAggregateInputType = {
   id?: true
   phone?: true
+  email?: true
+  hideLastSeen?: true
+  hideReadReceipts?: true
   name?: true
   about?: true
   avatarUrl?: true
@@ -106,6 +129,7 @@ export type UserCountAggregateInputType = {
   isBanned?: true
   isOnline?: true
   lastSeenAt?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -185,7 +209,10 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 
 export type UserGroupByOutputType = {
   id: string
-  phone: string
+  phone: string | null
+  email: string | null
+  hideLastSeen: boolean
+  hideReadReceipts: boolean
   name: string | null
   about: string
   avatarUrl: string | null
@@ -193,6 +220,7 @@ export type UserGroupByOutputType = {
   isBanned: boolean
   isOnline: boolean
   lastSeenAt: Date | null
+  deletedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
@@ -220,7 +248,10 @@ export type UserWhereInput = {
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   id?: Prisma.StringFilter<"User"> | string
-  phone?: Prisma.StringFilter<"User"> | string
+  phone?: Prisma.StringNullableFilter<"User"> | string | null
+  email?: Prisma.StringNullableFilter<"User"> | string | null
+  hideLastSeen?: Prisma.BoolFilter<"User"> | boolean
+  hideReadReceipts?: Prisma.BoolFilter<"User"> | boolean
   name?: Prisma.StringNullableFilter<"User"> | string | null
   about?: Prisma.StringFilter<"User"> | string
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
@@ -228,6 +259,7 @@ export type UserWhereInput = {
   isBanned?: Prisma.BoolFilter<"User"> | boolean
   isOnline?: Prisma.BoolFilter<"User"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   refreshTokens?: Prisma.RefreshTokenListRelationFilter
@@ -235,6 +267,8 @@ export type UserWhereInput = {
   messages?: Prisma.MessageListRelationFilter
   receipts?: Prisma.MessageReceiptListRelationFilter
   reactions?: Prisma.ReactionListRelationFilter
+  starred?: Prisma.StarredMessageListRelationFilter
+  pollVotes?: Prisma.PollVoteListRelationFilter
   media?: Prisma.MediaListRelationFilter
   chatsCreated?: Prisma.ChatListRelationFilter
   blocksMade?: Prisma.BlockListRelationFilter
@@ -244,11 +278,15 @@ export type UserWhereInput = {
   callsMade?: Prisma.CallLogListRelationFilter
   callsGot?: Prisma.CallLogListRelationFilter
   pushSubs?: Prisma.PushSubscriptionListRelationFilter
+  deviceTokens?: Prisma.DeviceTokenListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  phone?: Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  hideLastSeen?: Prisma.SortOrder
+  hideReadReceipts?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   about?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -256,6 +294,7 @@ export type UserOrderByWithRelationInput = {
   isBanned?: Prisma.SortOrder
   isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   refreshTokens?: Prisma.RefreshTokenOrderByRelationAggregateInput
@@ -263,6 +302,8 @@ export type UserOrderByWithRelationInput = {
   messages?: Prisma.MessageOrderByRelationAggregateInput
   receipts?: Prisma.MessageReceiptOrderByRelationAggregateInput
   reactions?: Prisma.ReactionOrderByRelationAggregateInput
+  starred?: Prisma.StarredMessageOrderByRelationAggregateInput
+  pollVotes?: Prisma.PollVoteOrderByRelationAggregateInput
   media?: Prisma.MediaOrderByRelationAggregateInput
   chatsCreated?: Prisma.ChatOrderByRelationAggregateInput
   blocksMade?: Prisma.BlockOrderByRelationAggregateInput
@@ -272,14 +313,18 @@ export type UserOrderByWithRelationInput = {
   callsMade?: Prisma.CallLogOrderByRelationAggregateInput
   callsGot?: Prisma.CallLogOrderByRelationAggregateInput
   pushSubs?: Prisma.PushSubscriptionOrderByRelationAggregateInput
+  deviceTokens?: Prisma.DeviceTokenOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   phone?: string
+  email?: string
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
+  hideLastSeen?: Prisma.BoolFilter<"User"> | boolean
+  hideReadReceipts?: Prisma.BoolFilter<"User"> | boolean
   name?: Prisma.StringNullableFilter<"User"> | string | null
   about?: Prisma.StringFilter<"User"> | string
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
@@ -287,6 +332,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   isBanned?: Prisma.BoolFilter<"User"> | boolean
   isOnline?: Prisma.BoolFilter<"User"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   refreshTokens?: Prisma.RefreshTokenListRelationFilter
@@ -294,6 +340,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   messages?: Prisma.MessageListRelationFilter
   receipts?: Prisma.MessageReceiptListRelationFilter
   reactions?: Prisma.ReactionListRelationFilter
+  starred?: Prisma.StarredMessageListRelationFilter
+  pollVotes?: Prisma.PollVoteListRelationFilter
   media?: Prisma.MediaListRelationFilter
   chatsCreated?: Prisma.ChatListRelationFilter
   blocksMade?: Prisma.BlockListRelationFilter
@@ -303,11 +351,15 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   callsMade?: Prisma.CallLogListRelationFilter
   callsGot?: Prisma.CallLogListRelationFilter
   pushSubs?: Prisma.PushSubscriptionListRelationFilter
-}, "id" | "phone">
+  deviceTokens?: Prisma.DeviceTokenListRelationFilter
+}, "id" | "phone" | "email">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  phone?: Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  hideLastSeen?: Prisma.SortOrder
+  hideReadReceipts?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   about?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -315,6 +367,7 @@ export type UserOrderByWithAggregationInput = {
   isBanned?: Prisma.SortOrder
   isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -327,7 +380,10 @@ export type UserScalarWhereWithAggregatesInput = {
   OR?: Prisma.UserScalarWhereWithAggregatesInput[]
   NOT?: Prisma.UserScalarWhereWithAggregatesInput | Prisma.UserScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"User"> | string
-  phone?: Prisma.StringWithAggregatesFilter<"User"> | string
+  phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  email?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  hideLastSeen?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  hideReadReceipts?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   name?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   about?: Prisma.StringWithAggregatesFilter<"User"> | string
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -335,13 +391,17 @@ export type UserScalarWhereWithAggregatesInput = {
   isBanned?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   isOnline?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
 
 export type UserCreateInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -349,6 +409,7 @@ export type UserCreateInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
@@ -356,6 +417,8 @@ export type UserCreateInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -365,11 +428,15 @@ export type UserCreateInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -377,6 +444,7 @@ export type UserUncheckedCreateInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -384,6 +452,8 @@ export type UserUncheckedCreateInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -393,11 +463,15 @@ export type UserUncheckedCreateInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -405,6 +479,7 @@ export type UserUpdateInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
@@ -412,6 +487,8 @@ export type UserUpdateInput = {
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -421,11 +498,15 @@ export type UserUpdateInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -433,6 +514,7 @@ export type UserUncheckedUpdateInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -440,6 +522,8 @@ export type UserUncheckedUpdateInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -449,11 +533,15 @@ export type UserUncheckedUpdateInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -461,13 +549,17 @@ export type UserCreateManyInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type UserUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -475,13 +567,17 @@ export type UserUpdateManyMutationInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -489,6 +585,7 @@ export type UserUncheckedUpdateManyInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -496,6 +593,9 @@ export type UserUncheckedUpdateManyInput = {
 export type UserCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  hideLastSeen?: Prisma.SortOrder
+  hideReadReceipts?: Prisma.SortOrder
   name?: Prisma.SortOrder
   about?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
@@ -503,6 +603,7 @@ export type UserCountOrderByAggregateInput = {
   isBanned?: Prisma.SortOrder
   isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -510,6 +611,9 @@ export type UserCountOrderByAggregateInput = {
 export type UserMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  hideLastSeen?: Prisma.SortOrder
+  hideReadReceipts?: Prisma.SortOrder
   name?: Prisma.SortOrder
   about?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
@@ -517,6 +621,7 @@ export type UserMaxOrderByAggregateInput = {
   isBanned?: Prisma.SortOrder
   isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -524,6 +629,9 @@ export type UserMaxOrderByAggregateInput = {
 export type UserMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  hideLastSeen?: Prisma.SortOrder
+  hideReadReceipts?: Prisma.SortOrder
   name?: Prisma.SortOrder
   about?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
@@ -531,6 +639,7 @@ export type UserMinOrderByAggregateInput = {
   isBanned?: Prisma.SortOrder
   isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -553,12 +662,12 @@ export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
 
-export type EnumUserRoleFieldUpdateOperationsInput = {
-  set?: $Enums.UserRole
-}
-
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type EnumUserRoleFieldUpdateOperationsInput = {
+  set?: $Enums.UserRole
 }
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -697,6 +806,34 @@ export type UserUpdateOneRequiredWithoutReactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReactionsInput, Prisma.UserUpdateWithoutReactionsInput>, Prisma.UserUncheckedUpdateWithoutReactionsInput>
 }
 
+export type UserCreateNestedOneWithoutPollVotesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPollVotesInput, Prisma.UserUncheckedCreateWithoutPollVotesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPollVotesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPollVotesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPollVotesInput, Prisma.UserUncheckedCreateWithoutPollVotesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPollVotesInput
+  upsert?: Prisma.UserUpsertWithoutPollVotesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPollVotesInput, Prisma.UserUpdateWithoutPollVotesInput>, Prisma.UserUncheckedUpdateWithoutPollVotesInput>
+}
+
+export type UserCreateNestedOneWithoutStarredInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStarredInput, Prisma.UserUncheckedCreateWithoutStarredInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStarredInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutStarredNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStarredInput, Prisma.UserUncheckedCreateWithoutStarredInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStarredInput
+  upsert?: Prisma.UserUpsertWithoutStarredInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStarredInput, Prisma.UserUpdateWithoutStarredInput>, Prisma.UserUncheckedUpdateWithoutStarredInput>
+}
+
 export type UserCreateNestedOneWithoutStoriesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutStoriesInput, Prisma.UserUncheckedCreateWithoutStoriesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutStoriesInput
@@ -767,9 +904,26 @@ export type UserUpdateOneRequiredWithoutPushSubsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPushSubsInput, Prisma.UserUpdateWithoutPushSubsInput>, Prisma.UserUncheckedUpdateWithoutPushSubsInput>
 }
 
+export type UserCreateNestedOneWithoutDeviceTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDeviceTokensInput, Prisma.UserUncheckedCreateWithoutDeviceTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDeviceTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDeviceTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDeviceTokensInput, Prisma.UserUncheckedCreateWithoutDeviceTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDeviceTokensInput
+  upsert?: Prisma.UserUpsertWithoutDeviceTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDeviceTokensInput, Prisma.UserUpdateWithoutDeviceTokensInput>, Prisma.UserUncheckedUpdateWithoutDeviceTokensInput>
+}
+
 export type UserCreateWithoutRefreshTokensInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -777,12 +931,15 @@ export type UserCreateWithoutRefreshTokensInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.ChatMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -792,11 +949,15 @@ export type UserCreateWithoutRefreshTokensInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRefreshTokensInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -804,12 +965,15 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -819,6 +983,7 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -839,7 +1004,10 @@ export type UserUpdateToOneWithWhereWithoutRefreshTokensInput = {
 
 export type UserUpdateWithoutRefreshTokensInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -847,12 +1015,15 @@ export type UserUpdateWithoutRefreshTokensInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.ChatMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -862,11 +1033,15 @@ export type UserUpdateWithoutRefreshTokensInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -874,12 +1049,15 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.ChatMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -889,11 +1067,15 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBlocksMadeInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -901,6 +1083,7 @@ export type UserCreateWithoutBlocksMadeInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
@@ -908,6 +1091,8 @@ export type UserCreateWithoutBlocksMadeInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksGot?: Prisma.BlockCreateNestedManyWithoutBlockedInput
@@ -916,11 +1101,15 @@ export type UserCreateWithoutBlocksMadeInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBlocksMadeInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -928,6 +1117,7 @@ export type UserUncheckedCreateWithoutBlocksMadeInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -935,6 +1125,8 @@ export type UserUncheckedCreateWithoutBlocksMadeInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksGot?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
@@ -943,6 +1135,7 @@ export type UserUncheckedCreateWithoutBlocksMadeInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBlocksMadeInput = {
@@ -952,7 +1145,10 @@ export type UserCreateOrConnectWithoutBlocksMadeInput = {
 
 export type UserCreateWithoutBlocksGotInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -960,6 +1156,7 @@ export type UserCreateWithoutBlocksGotInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
@@ -967,6 +1164,8 @@ export type UserCreateWithoutBlocksGotInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -975,11 +1174,15 @@ export type UserCreateWithoutBlocksGotInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBlocksGotInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -987,6 +1190,7 @@ export type UserUncheckedCreateWithoutBlocksGotInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -994,6 +1198,8 @@ export type UserUncheckedCreateWithoutBlocksGotInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -1002,6 +1208,7 @@ export type UserUncheckedCreateWithoutBlocksGotInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBlocksGotInput = {
@@ -1022,7 +1229,10 @@ export type UserUpdateToOneWithWhereWithoutBlocksMadeInput = {
 
 export type UserUpdateWithoutBlocksMadeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1030,6 +1240,7 @@ export type UserUpdateWithoutBlocksMadeInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
@@ -1037,6 +1248,8 @@ export type UserUpdateWithoutBlocksMadeInput = {
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksGot?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
@@ -1045,11 +1258,15 @@ export type UserUpdateWithoutBlocksMadeInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBlocksMadeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1057,6 +1274,7 @@ export type UserUncheckedUpdateWithoutBlocksMadeInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -1064,6 +1282,8 @@ export type UserUncheckedUpdateWithoutBlocksMadeInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksGot?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
@@ -1072,6 +1292,7 @@ export type UserUncheckedUpdateWithoutBlocksMadeInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutBlocksGotInput = {
@@ -1087,7 +1308,10 @@ export type UserUpdateToOneWithWhereWithoutBlocksGotInput = {
 
 export type UserUpdateWithoutBlocksGotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1095,6 +1319,7 @@ export type UserUpdateWithoutBlocksGotInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
@@ -1102,6 +1327,8 @@ export type UserUpdateWithoutBlocksGotInput = {
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -1110,11 +1337,15 @@ export type UserUpdateWithoutBlocksGotInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBlocksGotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1122,6 +1353,7 @@ export type UserUncheckedUpdateWithoutBlocksGotInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -1129,6 +1361,8 @@ export type UserUncheckedUpdateWithoutBlocksGotInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -1137,11 +1371,15 @@ export type UserUncheckedUpdateWithoutBlocksGotInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChatsCreatedInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1149,6 +1387,7 @@ export type UserCreateWithoutChatsCreatedInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
@@ -1156,6 +1395,8 @@ export type UserCreateWithoutChatsCreatedInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksGot?: Prisma.BlockCreateNestedManyWithoutBlockedInput
@@ -1164,11 +1405,15 @@ export type UserCreateWithoutChatsCreatedInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatsCreatedInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1176,6 +1421,7 @@ export type UserUncheckedCreateWithoutChatsCreatedInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -1183,6 +1429,8 @@ export type UserUncheckedCreateWithoutChatsCreatedInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksGot?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
@@ -1191,6 +1439,7 @@ export type UserUncheckedCreateWithoutChatsCreatedInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatsCreatedInput = {
@@ -1211,7 +1460,10 @@ export type UserUpdateToOneWithWhereWithoutChatsCreatedInput = {
 
 export type UserUpdateWithoutChatsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1219,6 +1471,7 @@ export type UserUpdateWithoutChatsCreatedInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
@@ -1226,6 +1479,8 @@ export type UserUpdateWithoutChatsCreatedInput = {
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksGot?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
@@ -1234,11 +1489,15 @@ export type UserUpdateWithoutChatsCreatedInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1246,6 +1505,7 @@ export type UserUncheckedUpdateWithoutChatsCreatedInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -1253,6 +1513,8 @@ export type UserUncheckedUpdateWithoutChatsCreatedInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksGot?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
@@ -1261,11 +1523,15 @@ export type UserUncheckedUpdateWithoutChatsCreatedInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1273,12 +1539,15 @@ export type UserCreateWithoutMembershipsInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -1288,11 +1557,15 @@ export type UserCreateWithoutMembershipsInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1300,12 +1573,15 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -1315,6 +1591,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -1335,7 +1612,10 @@ export type UserUpdateToOneWithWhereWithoutMembershipsInput = {
 
 export type UserUpdateWithoutMembershipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1343,12 +1623,15 @@ export type UserUpdateWithoutMembershipsInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -1358,11 +1641,15 @@ export type UserUpdateWithoutMembershipsInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1370,12 +1657,15 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -1385,11 +1675,15 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMediaInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1397,6 +1691,7 @@ export type UserCreateWithoutMediaInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
@@ -1404,6 +1699,8 @@ export type UserCreateWithoutMediaInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
   blocksGot?: Prisma.BlockCreateNestedManyWithoutBlockedInput
@@ -1412,11 +1709,15 @@ export type UserCreateWithoutMediaInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMediaInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1424,6 +1725,7 @@ export type UserUncheckedCreateWithoutMediaInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -1431,6 +1733,8 @@ export type UserUncheckedCreateWithoutMediaInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
   blocksGot?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
@@ -1439,6 +1743,7 @@ export type UserUncheckedCreateWithoutMediaInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMediaInput = {
@@ -1459,7 +1764,10 @@ export type UserUpdateToOneWithWhereWithoutMediaInput = {
 
 export type UserUpdateWithoutMediaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1467,6 +1775,7 @@ export type UserUpdateWithoutMediaInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
@@ -1474,6 +1783,8 @@ export type UserUpdateWithoutMediaInput = {
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
   blocksGot?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
@@ -1482,11 +1793,15 @@ export type UserUpdateWithoutMediaInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMediaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1494,6 +1809,7 @@ export type UserUncheckedUpdateWithoutMediaInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -1501,6 +1817,8 @@ export type UserUncheckedUpdateWithoutMediaInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
   blocksGot?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
@@ -1509,11 +1827,15 @@ export type UserUncheckedUpdateWithoutMediaInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMessagesInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1521,12 +1843,15 @@ export type UserCreateWithoutMessagesInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   memberships?: Prisma.ChatMemberCreateNestedManyWithoutUserInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -1536,11 +1861,15 @@ export type UserCreateWithoutMessagesInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMessagesInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1548,12 +1877,15 @@ export type UserUncheckedCreateWithoutMessagesInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   memberships?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutUserInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -1563,6 +1895,7 @@ export type UserUncheckedCreateWithoutMessagesInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMessagesInput = {
@@ -1583,7 +1916,10 @@ export type UserUpdateToOneWithWhereWithoutMessagesInput = {
 
 export type UserUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1591,12 +1927,15 @@ export type UserUpdateWithoutMessagesInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   memberships?: Prisma.ChatMemberUpdateManyWithoutUserNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -1606,11 +1945,15 @@ export type UserUpdateWithoutMessagesInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1618,12 +1961,15 @@ export type UserUncheckedUpdateWithoutMessagesInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   memberships?: Prisma.ChatMemberUncheckedUpdateManyWithoutUserNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -1633,11 +1979,15 @@ export type UserUncheckedUpdateWithoutMessagesInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReceiptsInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1645,12 +1995,15 @@ export type UserCreateWithoutReceiptsInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   memberships?: Prisma.ChatMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -1660,11 +2013,15 @@ export type UserCreateWithoutReceiptsInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReceiptsInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1672,12 +2029,15 @@ export type UserUncheckedCreateWithoutReceiptsInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   memberships?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -1687,6 +2047,7 @@ export type UserUncheckedCreateWithoutReceiptsInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReceiptsInput = {
@@ -1707,7 +2068,10 @@ export type UserUpdateToOneWithWhereWithoutReceiptsInput = {
 
 export type UserUpdateWithoutReceiptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1715,12 +2079,15 @@ export type UserUpdateWithoutReceiptsInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   memberships?: Prisma.ChatMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -1730,11 +2097,15 @@ export type UserUpdateWithoutReceiptsInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceiptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1742,12 +2113,15 @@ export type UserUncheckedUpdateWithoutReceiptsInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   memberships?: Prisma.ChatMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -1757,11 +2131,15 @@ export type UserUncheckedUpdateWithoutReceiptsInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReactionsInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1769,12 +2147,15 @@ export type UserCreateWithoutReactionsInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   memberships?: Prisma.ChatMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -1784,11 +2165,15 @@ export type UserCreateWithoutReactionsInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReactionsInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1796,12 +2181,15 @@ export type UserUncheckedCreateWithoutReactionsInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   memberships?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -1811,6 +2199,7 @@ export type UserUncheckedCreateWithoutReactionsInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReactionsInput = {
@@ -1831,7 +2220,10 @@ export type UserUpdateToOneWithWhereWithoutReactionsInput = {
 
 export type UserUpdateWithoutReactionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1839,12 +2231,15 @@ export type UserUpdateWithoutReactionsInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   memberships?: Prisma.ChatMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -1854,11 +2249,15 @@ export type UserUpdateWithoutReactionsInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReactionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1866,12 +2265,15 @@ export type UserUncheckedUpdateWithoutReactionsInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   memberships?: Prisma.ChatMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -1881,11 +2283,15 @@ export type UserUncheckedUpdateWithoutReactionsInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserCreateWithoutStoriesInput = {
+export type UserCreateWithoutPollVotesInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1893,6 +2299,7 @@ export type UserCreateWithoutStoriesInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
@@ -1900,6 +2307,312 @@ export type UserCreateWithoutStoriesInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
+  chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksGot?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  stories?: Prisma.StoryCreateNestedManyWithoutUserInput
+  storyViews?: Prisma.StoryViewCreateNestedManyWithoutViewerInput
+  callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
+  callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
+  pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPollVotesInput = {
+  id?: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
+  name?: string | null
+  about?: string
+  avatarUrl?: string | null
+  role?: $Enums.UserRole
+  isBanned?: boolean
+  isOnline?: boolean
+  lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
+  reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
+  chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksGot?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  stories?: Prisma.StoryUncheckedCreateNestedManyWithoutUserInput
+  storyViews?: Prisma.StoryViewUncheckedCreateNestedManyWithoutViewerInput
+  callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
+  callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
+  pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPollVotesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPollVotesInput, Prisma.UserUncheckedCreateWithoutPollVotesInput>
+}
+
+export type UserUpsertWithoutPollVotesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPollVotesInput, Prisma.UserUncheckedUpdateWithoutPollVotesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPollVotesInput, Prisma.UserUncheckedCreateWithoutPollVotesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPollVotesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPollVotesInput, Prisma.UserUncheckedUpdateWithoutPollVotesInput>
+}
+
+export type UserUpdateWithoutPollVotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  about?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ChatMemberUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
+  reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
+  chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksGot?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  stories?: Prisma.StoryUpdateManyWithoutUserNestedInput
+  storyViews?: Prisma.StoryViewUpdateManyWithoutViewerNestedInput
+  callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
+  callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
+  pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPollVotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  about?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ChatMemberUncheckedUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
+  reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
+  chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksGot?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  stories?: Prisma.StoryUncheckedUpdateManyWithoutUserNestedInput
+  storyViews?: Prisma.StoryViewUncheckedUpdateManyWithoutViewerNestedInput
+  callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
+  callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
+  pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutStarredInput = {
+  id?: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
+  name?: string | null
+  about?: string
+  avatarUrl?: string | null
+  role?: $Enums.UserRole
+  isBanned?: boolean
+  isOnline?: boolean
+  lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ChatMemberCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
+  reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
+  media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
+  chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksGot?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  stories?: Prisma.StoryCreateNestedManyWithoutUserInput
+  storyViews?: Prisma.StoryViewCreateNestedManyWithoutViewerInput
+  callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
+  callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
+  pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutStarredInput = {
+  id?: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
+  name?: string | null
+  about?: string
+  avatarUrl?: string | null
+  role?: $Enums.UserRole
+  isBanned?: boolean
+  isOnline?: boolean
+  lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
+  reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
+  media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
+  chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksGot?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  stories?: Prisma.StoryUncheckedCreateNestedManyWithoutUserInput
+  storyViews?: Prisma.StoryViewUncheckedCreateNestedManyWithoutViewerInput
+  callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
+  callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
+  pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutStarredInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutStarredInput, Prisma.UserUncheckedCreateWithoutStarredInput>
+}
+
+export type UserUpsertWithoutStarredInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutStarredInput, Prisma.UserUncheckedUpdateWithoutStarredInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutStarredInput, Prisma.UserUncheckedCreateWithoutStarredInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutStarredInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutStarredInput, Prisma.UserUncheckedUpdateWithoutStarredInput>
+}
+
+export type UserUpdateWithoutStarredInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  about?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ChatMemberUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
+  reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
+  media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
+  chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksGot?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  stories?: Prisma.StoryUpdateManyWithoutUserNestedInput
+  storyViews?: Prisma.StoryViewUpdateManyWithoutViewerNestedInput
+  callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
+  callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
+  pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutStarredInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  about?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ChatMemberUncheckedUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
+  reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
+  media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
+  chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksGot?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  stories?: Prisma.StoryUncheckedUpdateManyWithoutUserNestedInput
+  storyViews?: Prisma.StoryViewUncheckedUpdateManyWithoutViewerNestedInput
+  callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
+  callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
+  pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutStoriesInput = {
+  id?: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
+  name?: string | null
+  about?: string
+  avatarUrl?: string | null
+  role?: $Enums.UserRole
+  isBanned?: boolean
+  isOnline?: boolean
+  lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ChatMemberCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
+  reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -1908,11 +2621,15 @@ export type UserCreateWithoutStoriesInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStoriesInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -1920,6 +2637,7 @@ export type UserUncheckedCreateWithoutStoriesInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -1927,6 +2645,8 @@ export type UserUncheckedCreateWithoutStoriesInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -1935,6 +2655,7 @@ export type UserUncheckedCreateWithoutStoriesInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStoriesInput = {
@@ -1955,7 +2676,10 @@ export type UserUpdateToOneWithWhereWithoutStoriesInput = {
 
 export type UserUpdateWithoutStoriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1963,6 +2687,7 @@ export type UserUpdateWithoutStoriesInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
@@ -1970,6 +2695,8 @@ export type UserUpdateWithoutStoriesInput = {
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -1978,11 +2705,15 @@ export type UserUpdateWithoutStoriesInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStoriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1990,6 +2721,7 @@ export type UserUncheckedUpdateWithoutStoriesInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -1997,6 +2729,8 @@ export type UserUncheckedUpdateWithoutStoriesInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -2005,11 +2739,15 @@ export type UserUncheckedUpdateWithoutStoriesInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStoryViewsInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -2017,6 +2755,7 @@ export type UserCreateWithoutStoryViewsInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
@@ -2024,6 +2763,8 @@ export type UserCreateWithoutStoryViewsInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -2032,11 +2773,15 @@ export type UserCreateWithoutStoryViewsInput = {
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStoryViewsInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -2044,6 +2789,7 @@ export type UserUncheckedCreateWithoutStoryViewsInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -2051,6 +2797,8 @@ export type UserUncheckedCreateWithoutStoryViewsInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -2059,6 +2807,7 @@ export type UserUncheckedCreateWithoutStoryViewsInput = {
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStoryViewsInput = {
@@ -2079,7 +2828,10 @@ export type UserUpdateToOneWithWhereWithoutStoryViewsInput = {
 
 export type UserUpdateWithoutStoryViewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2087,6 +2839,7 @@ export type UserUpdateWithoutStoryViewsInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
@@ -2094,6 +2847,8 @@ export type UserUpdateWithoutStoryViewsInput = {
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -2102,11 +2857,15 @@ export type UserUpdateWithoutStoryViewsInput = {
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStoryViewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2114,6 +2873,7 @@ export type UserUncheckedUpdateWithoutStoryViewsInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -2121,6 +2881,8 @@ export type UserUncheckedUpdateWithoutStoryViewsInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -2129,11 +2891,15 @@ export type UserUncheckedUpdateWithoutStoryViewsInput = {
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCallsMadeInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -2141,6 +2907,7 @@ export type UserCreateWithoutCallsMadeInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
@@ -2148,6 +2915,8 @@ export type UserCreateWithoutCallsMadeInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -2156,11 +2925,15 @@ export type UserCreateWithoutCallsMadeInput = {
   storyViews?: Prisma.StoryViewCreateNestedManyWithoutViewerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCallsMadeInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -2168,6 +2941,7 @@ export type UserUncheckedCreateWithoutCallsMadeInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -2175,6 +2949,8 @@ export type UserUncheckedCreateWithoutCallsMadeInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -2183,6 +2959,7 @@ export type UserUncheckedCreateWithoutCallsMadeInput = {
   storyViews?: Prisma.StoryViewUncheckedCreateNestedManyWithoutViewerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCallsMadeInput = {
@@ -2192,7 +2969,10 @@ export type UserCreateOrConnectWithoutCallsMadeInput = {
 
 export type UserCreateWithoutCallsGotInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -2200,6 +2980,7 @@ export type UserCreateWithoutCallsGotInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
@@ -2207,6 +2988,8 @@ export type UserCreateWithoutCallsGotInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -2215,11 +2998,15 @@ export type UserCreateWithoutCallsGotInput = {
   storyViews?: Prisma.StoryViewCreateNestedManyWithoutViewerInput
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCallsGotInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -2227,6 +3014,7 @@ export type UserUncheckedCreateWithoutCallsGotInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -2234,6 +3022,8 @@ export type UserUncheckedCreateWithoutCallsGotInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -2242,6 +3032,7 @@ export type UserUncheckedCreateWithoutCallsGotInput = {
   storyViews?: Prisma.StoryViewUncheckedCreateNestedManyWithoutViewerInput
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCallsGotInput = {
@@ -2262,7 +3053,10 @@ export type UserUpdateToOneWithWhereWithoutCallsMadeInput = {
 
 export type UserUpdateWithoutCallsMadeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2270,6 +3064,7 @@ export type UserUpdateWithoutCallsMadeInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
@@ -2277,6 +3072,8 @@ export type UserUpdateWithoutCallsMadeInput = {
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -2285,11 +3082,15 @@ export type UserUpdateWithoutCallsMadeInput = {
   storyViews?: Prisma.StoryViewUpdateManyWithoutViewerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCallsMadeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2297,6 +3098,7 @@ export type UserUncheckedUpdateWithoutCallsMadeInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -2304,6 +3106,8 @@ export type UserUncheckedUpdateWithoutCallsMadeInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -2312,6 +3116,7 @@ export type UserUncheckedUpdateWithoutCallsMadeInput = {
   storyViews?: Prisma.StoryViewUncheckedUpdateManyWithoutViewerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCallsGotInput = {
@@ -2327,7 +3132,10 @@ export type UserUpdateToOneWithWhereWithoutCallsGotInput = {
 
 export type UserUpdateWithoutCallsGotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2335,6 +3143,7 @@ export type UserUpdateWithoutCallsGotInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
@@ -2342,6 +3151,8 @@ export type UserUpdateWithoutCallsGotInput = {
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -2350,11 +3161,15 @@ export type UserUpdateWithoutCallsGotInput = {
   storyViews?: Prisma.StoryViewUpdateManyWithoutViewerNestedInput
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCallsGotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2362,6 +3177,7 @@ export type UserUncheckedUpdateWithoutCallsGotInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -2369,6 +3185,8 @@ export type UserUncheckedUpdateWithoutCallsGotInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -2377,11 +3195,15 @@ export type UserUncheckedUpdateWithoutCallsGotInput = {
   storyViews?: Prisma.StoryViewUncheckedUpdateManyWithoutViewerNestedInput
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPushSubsInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -2389,6 +3211,7 @@ export type UserCreateWithoutPushSubsInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
@@ -2396,6 +3219,8 @@ export type UserCreateWithoutPushSubsInput = {
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
   media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
@@ -2404,11 +3229,15 @@ export type UserCreateWithoutPushSubsInput = {
   storyViews?: Prisma.StoryViewCreateNestedManyWithoutViewerInput
   callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
+  deviceTokens?: Prisma.DeviceTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPushSubsInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: string | null
   about?: string
   avatarUrl?: string | null
@@ -2416,6 +3245,7 @@ export type UserUncheckedCreateWithoutPushSubsInput = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -2423,6 +3253,8 @@ export type UserUncheckedCreateWithoutPushSubsInput = {
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
   media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
   chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
   blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
@@ -2431,6 +3263,7 @@ export type UserUncheckedCreateWithoutPushSubsInput = {
   storyViews?: Prisma.StoryViewUncheckedCreateNestedManyWithoutViewerInput
   callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
   callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPushSubsInput = {
@@ -2451,7 +3284,10 @@ export type UserUpdateToOneWithWhereWithoutPushSubsInput = {
 
 export type UserUpdateWithoutPushSubsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2459,6 +3295,7 @@ export type UserUpdateWithoutPushSubsInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
@@ -2466,6 +3303,8 @@ export type UserUpdateWithoutPushSubsInput = {
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
@@ -2474,11 +3313,15 @@ export type UserUpdateWithoutPushSubsInput = {
   storyViews?: Prisma.StoryViewUpdateManyWithoutViewerNestedInput
   callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
+  deviceTokens?: Prisma.DeviceTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPushSubsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   about?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2486,6 +3329,7 @@ export type UserUncheckedUpdateWithoutPushSubsInput = {
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -2493,6 +3337,8 @@ export type UserUncheckedUpdateWithoutPushSubsInput = {
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
   media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
   chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
   blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
@@ -2501,6 +3347,159 @@ export type UserUncheckedUpdateWithoutPushSubsInput = {
   storyViews?: Prisma.StoryViewUncheckedUpdateManyWithoutViewerNestedInput
   callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
   callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
+  deviceTokens?: Prisma.DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutDeviceTokensInput = {
+  id?: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
+  name?: string | null
+  about?: string
+  avatarUrl?: string | null
+  role?: $Enums.UserRole
+  isBanned?: boolean
+  isOnline?: boolean
+  lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ChatMemberCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  receipts?: Prisma.MessageReceiptCreateNestedManyWithoutUserInput
+  reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
+  media?: Prisma.MediaCreateNestedManyWithoutUploaderInput
+  chatsCreated?: Prisma.ChatCreateNestedManyWithoutCreatedByInput
+  blocksMade?: Prisma.BlockCreateNestedManyWithoutBlockerInput
+  blocksGot?: Prisma.BlockCreateNestedManyWithoutBlockedInput
+  stories?: Prisma.StoryCreateNestedManyWithoutUserInput
+  storyViews?: Prisma.StoryViewCreateNestedManyWithoutViewerInput
+  callsMade?: Prisma.CallLogCreateNestedManyWithoutCallerInput
+  callsGot?: Prisma.CallLogCreateNestedManyWithoutCalleeInput
+  pushSubs?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutDeviceTokensInput = {
+  id?: string
+  phone?: string | null
+  email?: string | null
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
+  name?: string | null
+  about?: string
+  avatarUrl?: string | null
+  role?: $Enums.UserRole
+  isBanned?: boolean
+  isOnline?: boolean
+  lastSeenAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ChatMemberUncheckedCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  receipts?: Prisma.MessageReceiptUncheckedCreateNestedManyWithoutUserInput
+  reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  starred?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutUserInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
+  media?: Prisma.MediaUncheckedCreateNestedManyWithoutUploaderInput
+  chatsCreated?: Prisma.ChatUncheckedCreateNestedManyWithoutCreatedByInput
+  blocksMade?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksGot?: Prisma.BlockUncheckedCreateNestedManyWithoutBlockedInput
+  stories?: Prisma.StoryUncheckedCreateNestedManyWithoutUserInput
+  storyViews?: Prisma.StoryViewUncheckedCreateNestedManyWithoutViewerInput
+  callsMade?: Prisma.CallLogUncheckedCreateNestedManyWithoutCallerInput
+  callsGot?: Prisma.CallLogUncheckedCreateNestedManyWithoutCalleeInput
+  pushSubs?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutDeviceTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDeviceTokensInput, Prisma.UserUncheckedCreateWithoutDeviceTokensInput>
+}
+
+export type UserUpsertWithoutDeviceTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDeviceTokensInput, Prisma.UserUncheckedUpdateWithoutDeviceTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDeviceTokensInput, Prisma.UserUncheckedCreateWithoutDeviceTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDeviceTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDeviceTokensInput, Prisma.UserUncheckedUpdateWithoutDeviceTokensInput>
+}
+
+export type UserUpdateWithoutDeviceTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  about?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ChatMemberUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  receipts?: Prisma.MessageReceiptUpdateManyWithoutUserNestedInput
+  reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
+  media?: Prisma.MediaUpdateManyWithoutUploaderNestedInput
+  chatsCreated?: Prisma.ChatUpdateManyWithoutCreatedByNestedInput
+  blocksMade?: Prisma.BlockUpdateManyWithoutBlockerNestedInput
+  blocksGot?: Prisma.BlockUpdateManyWithoutBlockedNestedInput
+  stories?: Prisma.StoryUpdateManyWithoutUserNestedInput
+  storyViews?: Prisma.StoryViewUpdateManyWithoutViewerNestedInput
+  callsMade?: Prisma.CallLogUpdateManyWithoutCallerNestedInput
+  callsGot?: Prisma.CallLogUpdateManyWithoutCalleeNestedInput
+  pushSubs?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDeviceTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hideLastSeen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hideReadReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  about?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ChatMemberUncheckedUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  receipts?: Prisma.MessageReceiptUncheckedUpdateManyWithoutUserNestedInput
+  reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  starred?: Prisma.StarredMessageUncheckedUpdateManyWithoutUserNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
+  media?: Prisma.MediaUncheckedUpdateManyWithoutUploaderNestedInput
+  chatsCreated?: Prisma.ChatUncheckedUpdateManyWithoutCreatedByNestedInput
+  blocksMade?: Prisma.BlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksGot?: Prisma.BlockUncheckedUpdateManyWithoutBlockedNestedInput
+  stories?: Prisma.StoryUncheckedUpdateManyWithoutUserNestedInput
+  storyViews?: Prisma.StoryViewUncheckedUpdateManyWithoutViewerNestedInput
+  callsMade?: Prisma.CallLogUncheckedUpdateManyWithoutCallerNestedInput
+  callsGot?: Prisma.CallLogUncheckedUpdateManyWithoutCalleeNestedInput
+  pushSubs?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -2514,6 +3513,8 @@ export type UserCountOutputType = {
   messages: number
   receipts: number
   reactions: number
+  starred: number
+  pollVotes: number
   media: number
   chatsCreated: number
   blocksMade: number
@@ -2523,6 +3524,7 @@ export type UserCountOutputType = {
   callsMade: number
   callsGot: number
   pushSubs: number
+  deviceTokens: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2531,6 +3533,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   messages?: boolean | UserCountOutputTypeCountMessagesArgs
   receipts?: boolean | UserCountOutputTypeCountReceiptsArgs
   reactions?: boolean | UserCountOutputTypeCountReactionsArgs
+  starred?: boolean | UserCountOutputTypeCountStarredArgs
+  pollVotes?: boolean | UserCountOutputTypeCountPollVotesArgs
   media?: boolean | UserCountOutputTypeCountMediaArgs
   chatsCreated?: boolean | UserCountOutputTypeCountChatsCreatedArgs
   blocksMade?: boolean | UserCountOutputTypeCountBlocksMadeArgs
@@ -2540,6 +3544,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   callsMade?: boolean | UserCountOutputTypeCountCallsMadeArgs
   callsGot?: boolean | UserCountOutputTypeCountCallsGotArgs
   pushSubs?: boolean | UserCountOutputTypeCountPushSubsArgs
+  deviceTokens?: boolean | UserCountOutputTypeCountDeviceTokensArgs
 }
 
 /**
@@ -2585,6 +3590,20 @@ export type UserCountOutputTypeCountReceiptsArgs<ExtArgs extends runtime.Types.E
  */
 export type UserCountOutputTypeCountReactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ReactionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountStarredArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StarredMessageWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPollVotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PollVoteWhereInput
 }
 
 /**
@@ -2650,10 +3669,20 @@ export type UserCountOutputTypeCountPushSubsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.PushSubscriptionWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDeviceTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeviceTokenWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   phone?: boolean
+  email?: boolean
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: boolean
   about?: boolean
   avatarUrl?: boolean
@@ -2661,6 +3690,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   refreshTokens?: boolean | Prisma.User$refreshTokensArgs<ExtArgs>
@@ -2668,6 +3698,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   messages?: boolean | Prisma.User$messagesArgs<ExtArgs>
   receipts?: boolean | Prisma.User$receiptsArgs<ExtArgs>
   reactions?: boolean | Prisma.User$reactionsArgs<ExtArgs>
+  starred?: boolean | Prisma.User$starredArgs<ExtArgs>
+  pollVotes?: boolean | Prisma.User$pollVotesArgs<ExtArgs>
   media?: boolean | Prisma.User$mediaArgs<ExtArgs>
   chatsCreated?: boolean | Prisma.User$chatsCreatedArgs<ExtArgs>
   blocksMade?: boolean | Prisma.User$blocksMadeArgs<ExtArgs>
@@ -2677,12 +3709,16 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   callsMade?: boolean | Prisma.User$callsMadeArgs<ExtArgs>
   callsGot?: boolean | Prisma.User$callsGotArgs<ExtArgs>
   pushSubs?: boolean | Prisma.User$pushSubsArgs<ExtArgs>
+  deviceTokens?: boolean | Prisma.User$deviceTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   phone?: boolean
+  email?: boolean
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: boolean
   about?: boolean
   avatarUrl?: boolean
@@ -2690,6 +3726,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -2697,6 +3734,9 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   phone?: boolean
+  email?: boolean
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: boolean
   about?: boolean
   avatarUrl?: boolean
@@ -2704,6 +3744,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -2711,6 +3752,9 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 export type UserSelectScalar = {
   id?: boolean
   phone?: boolean
+  email?: boolean
+  hideLastSeen?: boolean
+  hideReadReceipts?: boolean
   name?: boolean
   about?: boolean
   avatarUrl?: boolean
@@ -2718,17 +3762,20 @@ export type UserSelectScalar = {
   isBanned?: boolean
   isOnline?: boolean
   lastSeenAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "phone" | "name" | "about" | "avatarUrl" | "role" | "isBanned" | "isOnline" | "lastSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "phone" | "email" | "hideLastSeen" | "hideReadReceipts" | "name" | "about" | "avatarUrl" | "role" | "isBanned" | "isOnline" | "lastSeenAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   refreshTokens?: boolean | Prisma.User$refreshTokensArgs<ExtArgs>
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
   messages?: boolean | Prisma.User$messagesArgs<ExtArgs>
   receipts?: boolean | Prisma.User$receiptsArgs<ExtArgs>
   reactions?: boolean | Prisma.User$reactionsArgs<ExtArgs>
+  starred?: boolean | Prisma.User$starredArgs<ExtArgs>
+  pollVotes?: boolean | Prisma.User$pollVotesArgs<ExtArgs>
   media?: boolean | Prisma.User$mediaArgs<ExtArgs>
   chatsCreated?: boolean | Prisma.User$chatsCreatedArgs<ExtArgs>
   blocksMade?: boolean | Prisma.User$blocksMadeArgs<ExtArgs>
@@ -2738,6 +3785,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   callsMade?: boolean | Prisma.User$callsMadeArgs<ExtArgs>
   callsGot?: boolean | Prisma.User$callsGotArgs<ExtArgs>
   pushSubs?: boolean | Prisma.User$pushSubsArgs<ExtArgs>
+  deviceTokens?: boolean | Prisma.User$deviceTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2751,6 +3799,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     messages: Prisma.$MessagePayload<ExtArgs>[]
     receipts: Prisma.$MessageReceiptPayload<ExtArgs>[]
     reactions: Prisma.$ReactionPayload<ExtArgs>[]
+    starred: Prisma.$StarredMessagePayload<ExtArgs>[]
+    pollVotes: Prisma.$PollVotePayload<ExtArgs>[]
     media: Prisma.$MediaPayload<ExtArgs>[]
     chatsCreated: Prisma.$ChatPayload<ExtArgs>[]
     blocksMade: Prisma.$BlockPayload<ExtArgs>[]
@@ -2760,10 +3810,14 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     callsMade: Prisma.$CallLogPayload<ExtArgs>[]
     callsGot: Prisma.$CallLogPayload<ExtArgs>[]
     pushSubs: Prisma.$PushSubscriptionPayload<ExtArgs>[]
+    deviceTokens: Prisma.$DeviceTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    phone: string
+    phone: string | null
+    email: string | null
+    hideLastSeen: boolean
+    hideReadReceipts: boolean
     name: string | null
     about: string
     avatarUrl: string | null
@@ -2771,6 +3825,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     isBanned: boolean
     isOnline: boolean
     lastSeenAt: Date | null
+    deletedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["user"]>
@@ -3172,6 +4227,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   messages<T extends Prisma.User$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   receipts<T extends Prisma.User$receiptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$receiptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessageReceiptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reactions<T extends Prisma.User$reactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  starred<T extends Prisma.User$starredArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$starredArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StarredMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pollVotes<T extends Prisma.User$pollVotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pollVotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PollVotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   media<T extends Prisma.User$mediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   chatsCreated<T extends Prisma.User$chatsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   blocksMade<T extends Prisma.User$blocksMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$blocksMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3181,6 +4238,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   callsMade<T extends Prisma.User$callsMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$callsMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   callsGot<T extends Prisma.User$callsGotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$callsGotArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CallLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pushSubs<T extends Prisma.User$pushSubsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pushSubsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  deviceTokens<T extends Prisma.User$deviceTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$deviceTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeviceTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3212,6 +4270,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
 export interface UserFieldRefs {
   readonly id: Prisma.FieldRef<"User", 'String'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
+  readonly email: Prisma.FieldRef<"User", 'String'>
+  readonly hideLastSeen: Prisma.FieldRef<"User", 'Boolean'>
+  readonly hideReadReceipts: Prisma.FieldRef<"User", 'Boolean'>
   readonly name: Prisma.FieldRef<"User", 'String'>
   readonly about: Prisma.FieldRef<"User", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
@@ -3219,6 +4280,7 @@ export interface UserFieldRefs {
   readonly isBanned: Prisma.FieldRef<"User", 'Boolean'>
   readonly isOnline: Prisma.FieldRef<"User", 'Boolean'>
   readonly lastSeenAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
 }
@@ -3734,6 +4796,54 @@ export type User$reactionsArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * User.starred
+ */
+export type User$starredArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StarredMessage
+   */
+  select?: Prisma.StarredMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StarredMessage
+   */
+  omit?: Prisma.StarredMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StarredMessageInclude<ExtArgs> | null
+  where?: Prisma.StarredMessageWhereInput
+  orderBy?: Prisma.StarredMessageOrderByWithRelationInput | Prisma.StarredMessageOrderByWithRelationInput[]
+  cursor?: Prisma.StarredMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StarredMessageScalarFieldEnum | Prisma.StarredMessageScalarFieldEnum[]
+}
+
+/**
+ * User.pollVotes
+ */
+export type User$pollVotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PollVote
+   */
+  select?: Prisma.PollVoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PollVote
+   */
+  omit?: Prisma.PollVoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PollVoteInclude<ExtArgs> | null
+  where?: Prisma.PollVoteWhereInput
+  orderBy?: Prisma.PollVoteOrderByWithRelationInput | Prisma.PollVoteOrderByWithRelationInput[]
+  cursor?: Prisma.PollVoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PollVoteScalarFieldEnum | Prisma.PollVoteScalarFieldEnum[]
+}
+
+/**
  * User.media
  */
 export type User$mediaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3947,6 +5057,30 @@ export type User$pushSubsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.PushSubscriptionScalarFieldEnum | Prisma.PushSubscriptionScalarFieldEnum[]
+}
+
+/**
+ * User.deviceTokens
+ */
+export type User$deviceTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeviceToken
+   */
+  select?: Prisma.DeviceTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeviceToken
+   */
+  omit?: Prisma.DeviceTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeviceTokenInclude<ExtArgs> | null
+  where?: Prisma.DeviceTokenWhereInput
+  orderBy?: Prisma.DeviceTokenOrderByWithRelationInput | Prisma.DeviceTokenOrderByWithRelationInput[]
+  cursor?: Prisma.DeviceTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeviceTokenScalarFieldEnum | Prisma.DeviceTokenScalarFieldEnum[]
 }
 
 /**

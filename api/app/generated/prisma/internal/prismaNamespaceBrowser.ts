@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   OtpCode: 'OtpCode',
   RefreshToken: 'RefreshToken',
+  LinkRequest: 'LinkRequest',
   Block: 'Block',
   Chat: 'Chat',
   ChatMember: 'ChatMember',
@@ -61,10 +62,15 @@ export const ModelName = {
   Message: 'Message',
   MessageReceipt: 'MessageReceipt',
   Reaction: 'Reaction',
+  Poll: 'Poll',
+  PollOption: 'PollOption',
+  PollVote: 'PollVote',
+  StarredMessage: 'StarredMessage',
   Story: 'Story',
   StoryView: 'StoryView',
   CallLog: 'CallLog',
-  PushSubscription: 'PushSubscription'
+  PushSubscription: 'PushSubscription',
+  DeviceToken: 'DeviceToken'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -86,6 +92,9 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const UserScalarFieldEnum = {
   id: 'id',
   phone: 'phone',
+  email: 'email',
+  hideLastSeen: 'hideLastSeen',
+  hideReadReceipts: 'hideReadReceipts',
   name: 'name',
   about: 'about',
   avatarUrl: 'avatarUrl',
@@ -93,6 +102,7 @@ export const UserScalarFieldEnum = {
   isBanned: 'isBanned',
   isOnline: 'isOnline',
   lastSeenAt: 'lastSeenAt',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -103,6 +113,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const OtpCodeScalarFieldEnum = {
   id: 'id',
   phone: 'phone',
+  email: 'email',
   codeHash: 'codeHash',
   attempts: 'attempts',
   expiresAt: 'expiresAt',
@@ -121,10 +132,29 @@ export const RefreshTokenScalarFieldEnum = {
   revokedAt: 'revokedAt',
   userAgent: 'userAgent',
   ip: 'ip',
+  deviceName: 'deviceName',
+  linked: 'linked',
   createdAt: 'createdAt'
 } as const
 
 export type RefreshTokenScalarFieldEnum = (typeof RefreshTokenScalarFieldEnum)[keyof typeof RefreshTokenScalarFieldEnum]
+
+
+export const LinkRequestScalarFieldEnum = {
+  id: 'id',
+  token: 'token',
+  code: 'code',
+  deviceName: 'deviceName',
+  userAgent: 'userAgent',
+  ip: 'ip',
+  userId: 'userId',
+  approvedAt: 'approvedAt',
+  claimedAt: 'claimedAt',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type LinkRequestScalarFieldEnum = (typeof LinkRequestScalarFieldEnum)[keyof typeof LinkRequestScalarFieldEnum]
 
 
 export const BlockScalarFieldEnum = {
@@ -144,6 +174,11 @@ export const ChatScalarFieldEnum = {
   description: 'description',
   avatarUrl: 'avatarUrl',
   isSystem: 'isSystem',
+  isPublic: 'isPublic',
+  communityId: 'communityId',
+  inviteCode: 'inviteCode',
+  pinnedMessageId: 'pinnedMessageId',
+  disappearAfterSec: 'disappearAfterSec',
   createdById: 'createdById',
   lastMessageId: 'lastMessageId',
   lastMessageAt: 'lastMessageAt',
@@ -200,6 +235,8 @@ export const MessageScalarFieldEnum = {
   clientId: 'clientId',
   editedAt: 'editedAt',
   deletedAt: 'deletedAt',
+  expiresAt: 'expiresAt',
+  mentionIds: 'mentionIds',
   createdAt: 'createdAt'
 } as const
 
@@ -225,6 +262,45 @@ export const ReactionScalarFieldEnum = {
 } as const
 
 export type ReactionScalarFieldEnum = (typeof ReactionScalarFieldEnum)[keyof typeof ReactionScalarFieldEnum]
+
+
+export const PollScalarFieldEnum = {
+  id: 'id',
+  messageId: 'messageId',
+  question: 'question',
+  multiple: 'multiple'
+} as const
+
+export type PollScalarFieldEnum = (typeof PollScalarFieldEnum)[keyof typeof PollScalarFieldEnum]
+
+
+export const PollOptionScalarFieldEnum = {
+  id: 'id',
+  pollId: 'pollId',
+  text: 'text',
+  position: 'position'
+} as const
+
+export type PollOptionScalarFieldEnum = (typeof PollOptionScalarFieldEnum)[keyof typeof PollOptionScalarFieldEnum]
+
+
+export const PollVoteScalarFieldEnum = {
+  optionId: 'optionId',
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type PollVoteScalarFieldEnum = (typeof PollVoteScalarFieldEnum)[keyof typeof PollVoteScalarFieldEnum]
+
+
+export const StarredMessageScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  messageId: 'messageId',
+  createdAt: 'createdAt'
+} as const
+
+export type StarredMessageScalarFieldEnum = (typeof StarredMessageScalarFieldEnum)[keyof typeof StarredMessageScalarFieldEnum]
 
 
 export const StoryScalarFieldEnum = {
@@ -276,6 +352,18 @@ export const PushSubscriptionScalarFieldEnum = {
 } as const
 
 export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
+
+
+export const DeviceTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  token: 'token',
+  platform: 'platform',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DeviceTokenScalarFieldEnum = (typeof DeviceTokenScalarFieldEnum)[keyof typeof DeviceTokenScalarFieldEnum]
 
 
 export const SortOrder = {

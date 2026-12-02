@@ -19,7 +19,9 @@ export type UserRole = (typeof UserRole)[keyof typeof UserRole]
 
 export const ChatType = {
   DIRECT: 'DIRECT',
-  GROUP: 'GROUP'
+  GROUP: 'GROUP',
+  CHANNEL: 'CHANNEL',
+  COMMUNITY: 'COMMUNITY'
 } as const
 
 export type ChatType = (typeof ChatType)[keyof typeof ChatType]
@@ -41,7 +43,11 @@ export const MessageType = {
   AUDIO: 'AUDIO',
   VOICE: 'VOICE',
   DOCUMENT: 'DOCUMENT',
-  SYSTEM: 'SYSTEM'
+  SYSTEM: 'SYSTEM',
+  LOCATION: 'LOCATION',
+  CONTACT: 'CONTACT',
+  POLL: 'POLL',
+  GIF: 'GIF'
 } as const
 
 export type MessageType = (typeof MessageType)[keyof typeof MessageType]

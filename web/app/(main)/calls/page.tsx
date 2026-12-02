@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { startCall } from '@/lib/call-manager';
 import { formatDuration, formatListTime } from '@/lib/format';
 import type { CallLogItem } from '@/lib/types';
+import { displayName } from '@/lib/types';
 
 export default function CallsPage() {
   const [calls, setCalls] = useState<CallLogItem[] | null>(null);
@@ -25,7 +26,7 @@ export default function CallsPage() {
         {calls?.length === 0 && <p className="p-6 text-center text-sm text-muted">No calls yet. Start one from a chat.</p>}
         {calls?.map((c) => {
           const Icon = c.missed ? PhoneMissed : c.direction === 'incoming' ? PhoneIncoming : PhoneOutgoing;
-          const name = c.peer.name ?? c.peer.phone;
+          const name = displayName(c.peer);
           return (
             <div key={c.id} className="flex items-center gap-3 rounded-2xl px-3 py-3 hover:bg-soft/60">
               <Avatar name={name} src={c.peer.avatarUrl} size={46} />

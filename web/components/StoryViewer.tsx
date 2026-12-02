@@ -6,6 +6,7 @@ import Avatar from './Avatar';
 import { api } from '@/lib/api';
 import { formatListTime } from '@/lib/format';
 import type { LiteUser, StoryGroup } from '@/lib/types';
+import { displayName } from '@/lib/types';
 
 const IMAGE_MS = 5000;
 
@@ -22,7 +23,7 @@ export default function StoryViewer({ group, onClose, onChanged }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const story = group.stories[idx];
-  const name = group.isMine ? 'My status' : (group.user.name ?? group.user.phone);
+  const name = group.isMine ? 'My status' : (displayName(group.user));
 
   const next = () => (idx < group.stories.length - 1 ? (setIdx(idx + 1), setProgress(0)) : onClose());
   const prev = () => (idx > 0 ? (setIdx(idx - 1), setProgress(0)) : setProgress(0));
@@ -98,7 +99,7 @@ export default function StoryViewer({ group, onClose, onChanged }: Props) {
         </div>
 
         <div className="absolute left-0 right-0 top-4 z-20 flex items-center gap-3 px-4 pt-3 text-white">
-          <Avatar name={group.user.name ?? group.user.phone} src={group.user.avatarUrl} size={38} />
+          <Avatar name={displayName(group.user)} src={group.user.avatarUrl} size={38} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold">{name}</div>
             <div className="text-xs text-white/70">{formatListTime(story.createdAt)}</div>
@@ -169,8 +170,8 @@ export default function StoryViewer({ group, onClose, onChanged }: Props) {
             {viewers.length === 0 && <p className="py-4 text-center text-sm text-muted">No views yet</p>}
             {viewers.map((v) => (
               <div key={v.viewer.id} className="flex items-center gap-3 py-2">
-                <Avatar name={v.viewer.name ?? v.viewer.phone} src={v.viewer.avatarUrl} size={36} />
-                <span className="flex-1 truncate">{v.viewer.name ?? v.viewer.phone}</span>
+                <Avatar name={displayName(v.viewer)} src={v.viewer.avatarUrl} size={36} />
+                <span className="flex-1 truncate">{displayName(v.viewer)}</span>
                 <span className="text-xs text-muted">{formatListTime(v.viewedAt)}</span>
               </div>
             ))}

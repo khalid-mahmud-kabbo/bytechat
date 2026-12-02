@@ -1,4 +1,4 @@
-// ByteChat service worker: shows push notifications when the app is closed.
+// Hey Now BD service worker: shows push notifications when the app is closed.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
@@ -10,7 +10,7 @@ self.addEventListener('push', (event) => {
     /* ignore */
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'ByteChat', {
+    self.registration.showNotification(data.title || 'Hey Now BD', {
       body: data.body || '',
       tag: data.tag,
       data: { chatId: data.chatId },

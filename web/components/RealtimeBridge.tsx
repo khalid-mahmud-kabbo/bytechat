@@ -93,6 +93,11 @@ export default function RealtimeBridge() {
     const onUpdated = (msg: Message) => store.getState().updateMessage(msg);
     const onStatus = ({ updates }: { updates: { id: string; chatId: string; status: Message['status'] }[] }) =>
       store.getState().applyStatuses(updates);
+    // disappearing messages: the server removed them
+    const onExpired = ({ chatId, ids }: { chatId: string; ids: string[] }) => {
+      store.getState().removeMessages(chatId, ids);
+      void loadChat(chatId);
+    };
     const onChatUpdated = ({ chatId }: { chatId: string }) => void loadChat(chatId);
     const onChatRead = ({ chatId }: { chatId: string }) => store.getState().clearUnread(chatId);
     const onPresence = (p: { userId: string; isOnline: boolean; lastSeenAt: string | null }) =>
@@ -120,6 +125,7 @@ export default function RealtimeBridge() {
     socket.on('message:updated', onUpdated);
     socket.on('message:status', onStatus);
     socket.on('chat:updated', onChatUpdated);
+    socket.on('message:expired', onExpired);
     socket.on('chat:read', onChatRead);
     socket.on('presence:update', onPresence);
     socket.on('typing', onTyping);
@@ -137,6 +143,7 @@ export default function RealtimeBridge() {
       socket.off('message:updated', onUpdated);
       socket.off('message:status', onStatus);
       socket.off('chat:updated', onChatUpdated);
+      socket.off('message:expired', onExpired);
       socket.off('chat:read', onChatRead);
       socket.off('presence:update', onPresence);
       socket.off('typing', onTyping);

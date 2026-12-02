@@ -32,4 +32,18 @@ router.post('/unsubscribe', validateBody(z.object({ endpoint: z.string().url() }
   res.json({ ok: true });
 });
 
+router.post('/fcm', validateBody(z.object({ token: z.string().min(20) })), async (req, res) => {
+  await prisma.deviceToken.upsert({
+    where: { token: req.body.token },
+    update: { userId: req.userId! },
+    create: { userId: req.userId!, token: req.body.token },
+  });
+  res.json({ ok: true });
+});
+
+router.post('/fcm/remove', validateBody(z.object({ token: z.string().min(20) })), async (req, res) => {
+  await prisma.deviceToken.deleteMany({ where: { token: req.body.token, userId: req.userId! } });
+  res.json({ ok: true });
+});
+
 export default router;

@@ -7,6 +7,7 @@ import Avatar from '@/components/Avatar';
 import { api } from '@/lib/api';
 import { useChatStore } from '@/lib/chat-store';
 import type { Chat, LiteUser } from '@/lib/types';
+import { displayName } from '@/lib/types';
 
 export default function ContactsPage() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function ContactsPage() {
   const mine = useMemo(() => {
     const seen = new Map<string, LiteUser>();
     for (const c of chats) if (c.type === 'DIRECT' && c.peer) seen.set(c.peer.id, c.peer);
-    return [...seen.values()].sort((a, b) => (a.name ?? a.phone).localeCompare(b.name ?? b.phone));
+    return [...seen.values()].sort((a, b) => (displayName(a)).localeCompare(displayName(b)));
   }, [chats]);
 
   const searching = q.trim().length >= 2;
@@ -58,9 +59,9 @@ export default function ContactsPage() {
 
   const Row = ({ u }: { u: LiteUser }) => (
     <button onClick={() => open(u)} className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left hover:bg-soft/60">
-      <Avatar name={u.name ?? u.phone} src={u.avatarUrl} size={46} online={u.isOnline} />
+      <Avatar name={displayName(u)} src={u.avatarUrl} size={46} online={u.isOnline} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{u.name ?? u.phone}</span>
+        <span className="block truncate font-semibold">{displayName(u)}</span>
         <span className="block truncate text-xs text-muted">{u.name ? u.phone : u.about}</span>
       </span>
     </button>
@@ -87,7 +88,7 @@ export default function ContactsPage() {
           <Row key={u.id} u={u} />
         ))}
 
-        {found.length > 0 && <div className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted">On ByteChat</div>}
+        {found.length > 0 && <div className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted">On Hey Now BD</div>}
         {found.map((u) => (
           <Row key={u.id} u={u} />
         ))}

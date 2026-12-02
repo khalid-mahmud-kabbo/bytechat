@@ -19,7 +19,7 @@ export default function ChatsPage() {
   }, [setActive]);
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full gap-3 md:px-6 md:pb-5">
       {/* on phones: list OR chat, never both */}
       <div className={`${active ? 'hidden md:flex' : 'flex'} h-full w-full md:w-auto`}>
         <ChatList />

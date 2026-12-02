@@ -33,6 +33,11 @@ export type OtpCode = Prisma.OtpCodeModel
  */
 export type RefreshToken = Prisma.RefreshTokenModel
 /**
+ * Model LinkRequest
+ * 
+ */
+export type LinkRequest = Prisma.LinkRequestModel
+/**
  * Model Block
  * 
  */
@@ -68,6 +73,26 @@ export type MessageReceipt = Prisma.MessageReceiptModel
  */
 export type Reaction = Prisma.ReactionModel
 /**
+ * Model Poll
+ * 
+ */
+export type Poll = Prisma.PollModel
+/**
+ * Model PollOption
+ * 
+ */
+export type PollOption = Prisma.PollOptionModel
+/**
+ * Model PollVote
+ * 
+ */
+export type PollVote = Prisma.PollVoteModel
+/**
+ * Model StarredMessage
+ * 
+ */
+export type StarredMessage = Prisma.StarredMessageModel
+/**
  * Model Story
  * 
  */
@@ -87,3 +112,8 @@ export type CallLog = Prisma.CallLogModel
  * 
  */
 export type PushSubscription = Prisma.PushSubscriptionModel
+/**
+ * Model DeviceToken
+ * 
+ */
+export type DeviceToken = Prisma.DeviceTokenModel

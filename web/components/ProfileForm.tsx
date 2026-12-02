@@ -55,7 +55,7 @@ export default function ProfileForm({ submitLabel, onDone }: Props) {
     <form onSubmit={save} className="space-y-5">
       <div className="flex justify-center">
         <label className="relative cursor-pointer">
-          <Avatar name={name || user?.phone || 'U'} src={avatarUrl} size={96} />
+          <Avatar name={name || user?.phone || user?.email || 'U'} src={avatarUrl} size={96} />
           <span className="absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full bg-brand text-white shadow">
             <Camera size={16} />
           </span>

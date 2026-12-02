@@ -32,7 +32,7 @@ export default function NotificationToggle() {
   return (
     <div className="mt-8 border-t border-line pt-6">
       <h2 className="mb-1 font-semibold">Notifications</h2>
-      <p className="mb-3 text-sm text-muted">Get a notification for new messages and missed calls when ByteChat is closed.</p>
+      <p className="mb-3 text-sm text-muted">Get a notification for new messages and missed calls when Hey Now BD is closed.</p>
       {state === 'unsupported' ? (
         <p className="text-sm text-muted">This browser does not support notifications.</p>
       ) : state === 'denied' ? (

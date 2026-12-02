@@ -1,7 +1,11 @@
+import { Prisma } from '../../generated/prisma/client';
 import { prisma } from '../../lib/prisma';
 import { ApiError } from '../../utils/ApiError';
 import { lite, messageInclude, serializeMessage, userSelect } from '../../lib/serializers';
 import { invalidateMembers } from '../../socket/emit';
+
+/** Messages that have not disappeared yet. */
+export const notExpired = () => ({ OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] });
 
 export async function assertMember(chatId: string, userId: string) {
   const m = await prisma.chatMember.findUnique({ where: { chatId_userId: { chatId, userId } } });
@@ -11,9 +15,9 @@ export async function assertMember(chatId: string, userId: string) {
 
 async function assertAdmin(chatId: string, userId: string) {
   const chat = await prisma.chat.findUnique({ where: { id: chatId }, select: { type: true } });
-  if (!chat || chat.type !== 'GROUP') throw new ApiError(400, 'This is not a group chat');
+  if (!chat || chat.type === 'DIRECT') throw new ApiError(400, 'This is not a group, channel or community');
   const m = await assertMember(chatId, userId);
-  if (m.role === 'MEMBER') throw new ApiError(403, 'Only group admins can do this');
+  if (m.role === 'MEMBER') throw new ApiError(403, 'Only admins can do this');
   return m;
 }
 
@@ -28,7 +32,15 @@ export async function listChats(userId: string, onlyChatId?: string, archived = 
     include: {
       chat: {
         include: {
-          members: { where: { leftAt: null }, include: { user: { select: userSelect } } },
+          // channels / communities can have thousands of followers: send only the admins and me
+          members: {
+            where: {
+              leftAt: null,
+              OR: [{ chat: { type: { in: ['DIRECT', 'GROUP'] } } }, { role: { in: ['OWNER', 'ADMIN'] } }, { userId }],
+            },
+            include: { user: { select: userSelect } },
+          },
+          _count: { select: { members: { where: { leftAt: null } } } },
           lastMessage: { include: messageInclude },
         },
       },
@@ -40,23 +52,45 @@ export async function listChats(userId: string, onlyChatId?: string, archived = 
     (m) => !(m.chat.type === 'DIRECT' && !m.chat.lastMessageId && m.chat.createdById !== userId),
   );
 
-  // unread = incoming messages newer than my lastReadAt (one cheap COUNT per chat)
-  const unread = await Promise.all(
-    visible.map((m) =>
-      prisma.message.count({
-        where: { chatId: m.chatId, senderId: { not: userId }, createdAt: { gt: m.lastReadAt }, deletedAt: null },
-      }),
-    ),
-  );
+  // pinned messages for all chats in one query
+  const pinIds = visible.map((m) => m.chat.pinnedMessageId).filter((x): x is string => !!x);
+  const pinned = pinIds.length
+    ? await prisma.message.findMany({ where: { id: { in: pinIds }, deletedAt: null }, include: messageInclude })
+    : [];
+  const pinnedById = new Map(pinned.map((p) => [p.id, serializeMessage(p)]));
 
-  const items = visible.map((m, i) => {
+  // unread = incoming messages newer than my lastReadAt. One grouped query for every chat
+  // (it used to be one COUNT per chat, each waiting for a database connection).
+  const unreadByChat = new Map<string, number>();
+  if (visible.length > 0) {
+    const rows = await prisma.$queryRaw<{ chatId: string; unread: number }[]>(Prisma.sql`
+      SELECT cm."chatId" AS "chatId", COUNT(m."id")::int AS "unread"
+      FROM "ChatMember" cm
+      JOIN "Message" m
+        ON m."chatId" = cm."chatId"
+       AND m."senderId" <> cm."userId"
+       AND m."createdAt" > cm."lastReadAt"
+       AND m."deletedAt" IS NULL
+      WHERE cm."userId" = ${userId}
+        AND cm."leftAt" IS NULL
+        AND cm."chatId" IN (${Prisma.join(visible.map((m) => m.chatId))})
+      GROUP BY cm."chatId"`);
+    for (const r of rows) unreadByChat.set(r.chatId, r.unread);
+  }
+
+  const items = visible.map((m) => {
     const chat = m.chat;
     const direct = chat.type === 'DIRECT';
     const peer = direct ? (chat.members.find((x) => x.userId !== userId)?.user ?? null) : null;
     return {
       id: chat.id,
       type: chat.type,
-      title: direct ? (peer?.name ?? peer?.phone ?? 'Unknown') : (chat.name ?? 'Group'),
+      title: direct ? (peer?.name ?? peer?.email ?? peer?.phone ?? 'Unknown') : (chat.name ?? 'Group'),
+      memberCount: chat._count.members,
+      disappearAfterSec: chat.disappearAfterSec,
+      isPublic: chat.isPublic,
+      communityId: chat.communityId,
+      pinnedMessage: chat.pinnedMessageId ? (pinnedById.get(chat.pinnedMessageId) ?? null) : null,
       avatarUrl: direct ? (peer?.avatarUrl ?? null) : chat.avatarUrl,
       description: chat.description,
       peer: peer ? lite(peer) : null,
@@ -65,7 +99,7 @@ export async function listChats(userId: string, onlyChatId?: string, archived = 
       pinnedAt: m.pinnedAt,
       mutedUntil: m.mutedUntil,
       archivedAt: m.archivedAt,
-      unread: unread[i],
+      unread: unreadByChat.get(chat.id) ?? 0,
       lastMessage: chat.lastMessage ? serializeMessage(chat.lastMessage) : null,
       lastMessageAt: chat.lastMessageAt ?? chat.createdAt,
       createdAt: chat.createdAt,
@@ -143,6 +177,8 @@ export async function addMembers(userId: string, chatId: string, userIds: string
   await assertAdmin(chatId, userId);
   const users = await prisma.user.findMany({ where: { id: { in: userIds }, isBanned: false }, select: { id: true } });
   for (const u of users) {
+    const existing = await prisma.chatMember.findUnique({ where: { chatId_userId: { chatId, userId: u.id } } });
+    if (existing && !existing.leftAt) continue; // already in: keep their role
     await prisma.chatMember.upsert({
       where: { chatId_userId: { chatId, userId: u.id } },
       update: { leftAt: null, joinedAt: new Date(), lastReadAt: new Date(), role: 'MEMBER' },
@@ -155,10 +191,14 @@ export async function addMembers(userId: string, chatId: string, userIds: string
 
 export async function removeMember(actorId: string, chatId: string, targetId: string) {
   const chat = await prisma.chat.findUnique({ where: { id: chatId }, select: { type: true } });
-  if (!chat || chat.type !== 'GROUP') throw new ApiError(400, 'This is not a group chat');
+  if (!chat || chat.type === 'DIRECT') throw new ApiError(400, 'This is not a group, channel or community');
   const actor = await assertMember(chatId, actorId);
   const target = await prisma.chatMember.findUnique({ where: { chatId_userId: { chatId, userId: targetId } } });
   if (!target || target.leftAt) throw new ApiError(404, 'Member not found');
+
+  if (chat.type !== 'GROUP' && target.role === 'OWNER') {
+    throw new ApiError(400, 'The owner cannot leave. Delete it instead.');
+  }
 
   if (actorId !== targetId) {
     // removing somebody else
@@ -206,7 +246,7 @@ export async function getMessages(chatId: string, userId: string, before: string
     if (Number.isNaN(beforeDate.getTime())) throw new ApiError(400, 'Invalid cursor');
   }
   const rows = await prisma.message.findMany({
-    where: { chatId, ...(beforeDate ? { createdAt: { lt: beforeDate } } : {}) },
+    where: { chatId, ...notExpired(), ...(beforeDate ? { createdAt: { lt: beforeDate } } : {}) },
     orderBy: { createdAt: 'desc' },
     take: limit,
     include: messageInclude,
@@ -221,6 +261,7 @@ export async function getSharedMedia(chatId: string, userId: string, kind: 'medi
     where: {
       chatId,
       deletedAt: null,
+      ...notExpired(),
       type: kind === 'media' ? { in: ['IMAGE', 'VIDEO'] } : 'DOCUMENT',
     },
     orderBy: { createdAt: 'desc' },
@@ -234,7 +275,7 @@ export async function getSharedMedia(chatId: string, userId: string, kind: 'medi
 export async function searchInChat(chatId: string, userId: string, q: string) {
   await assertMember(chatId, userId);
   return prisma.message.findMany({
-    where: { chatId, deletedAt: null, type: 'TEXT', text: { contains: q, mode: 'insensitive' } },
+    where: { chatId, deletedAt: null, ...notExpired(), type: 'TEXT', text: { contains: q, mode: 'insensitive' } },
     orderBy: { createdAt: 'desc' },
     take: 40,
     select: { id: true, senderId: true, text: true, createdAt: true },
@@ -246,6 +287,7 @@ export async function searchAllMessages(userId: string, q: string) {
   const rows = await prisma.message.findMany({
     where: {
       deletedAt: null,
+      ...notExpired(),
       type: 'TEXT',
       text: { contains: q, mode: 'insensitive' },
       chat: { members: { some: { userId, leftAt: null } } },
@@ -262,7 +304,7 @@ export async function searchAllMessages(userId: string, q: string) {
         select: {
           type: true,
           name: true,
-          members: { where: { leftAt: null }, select: { userId: true, user: { select: { name: true, phone: true } } } },
+          members: { where: { leftAt: null }, select: { userId: true, user: { select: { name: true, email: true, phone: true } } } },
         },
       },
     },
@@ -275,7 +317,115 @@ export async function searchAllMessages(userId: string, q: string) {
       senderId: r.senderId,
       text: r.text,
       createdAt: r.createdAt,
-      chatTitle: r.chat.type === 'DIRECT' ? (peer?.name ?? peer?.phone ?? 'Chat') : (r.chat.name ?? 'Group'),
+      chatTitle: r.chat.type === 'DIRECT' ? (peer?.name ?? peer?.email ?? peer?.phone ?? 'Chat') : (r.chat.name ?? 'Group'),
     };
   });
+}
+
+/** Admins: search the people in a group / channel / community (channel followers are not in the chat list). */
+export async function listMembers(actorId: string, chatId: string, q: string) {
+  await assertAdmin(chatId, actorId);
+  const term = q.trim();
+  const rows = await prisma.chatMember.findMany({
+    where: {
+      chatId,
+      leftAt: null,
+      userId: { not: actorId },
+      ...(term
+        ? {
+            user: {
+              OR: [
+                { name: { contains: term, mode: 'insensitive' } },
+                { email: { contains: term, mode: 'insensitive' } },
+                { phone: { contains: term } },
+              ],
+            },
+          }
+        : {}),
+    },
+    include: { user: { select: userSelect } },
+    orderBy: { joinedAt: 'desc' },
+    take: 40,
+  });
+  return rows.map((r) => ({ role: r.role, user: lite(r.user) }));
+}
+
+/** The owner promotes a member to admin, or makes an admin a normal member again. */
+export async function setMemberRole(actorId: string, chatId: string, targetId: string, role: 'ADMIN' | 'MEMBER') {
+  const actor = await assertMember(chatId, actorId);
+  const chat = await prisma.chat.findUnique({ where: { id: chatId }, select: { type: true } });
+  if (!chat || chat.type === 'DIRECT') throw new ApiError(400, 'This is not a group, channel or community');
+  if (actor.role !== 'OWNER') throw new ApiError(403, 'Only the owner can change admins');
+  const target = await prisma.chatMember.findUnique({ where: { chatId_userId: { chatId, userId: targetId } } });
+  if (!target || target.leftAt) throw new ApiError(404, 'That person is not in this chat');
+  if (target.role === 'OWNER') throw new ApiError(400, 'The owner cannot be changed');
+  await prisma.chatMember.update({ where: { chatId_userId: { chatId, userId: targetId } }, data: { role } });
+  invalidateMembers(chatId);
+}
+
+// ------------------------------------------------------------ pinned message
+
+/** Pin a message at the top of the chat. Private chats and groups: any member. Channels / communities: admins. */
+export async function pinMessage(userId: string, chatId: string, messageId: string) {
+  const chat = await prisma.chat.findUnique({ where: { id: chatId }, select: { type: true } });
+  if (!chat) throw new ApiError(404, 'Chat not found');
+  const m = await assertMember(chatId, userId);
+  if ((chat.type === 'CHANNEL' || chat.type === 'COMMUNITY') && m.role === 'MEMBER') {
+    throw new ApiError(403, 'Only admins can pin here');
+  }
+  const msg = await prisma.message.findFirst({ where: { id: messageId, chatId, deletedAt: null }, select: { id: true } });
+  if (!msg) throw new ApiError(404, 'Message not found');
+  await prisma.chat.update({ where: { id: chatId }, data: { pinnedMessageId: messageId } });
+}
+
+export async function unpinMessage(userId: string, chatId: string) {
+  const chat = await prisma.chat.findUnique({ where: { id: chatId }, select: { type: true } });
+  if (!chat) throw new ApiError(404, 'Chat not found');
+  const m = await assertMember(chatId, userId);
+  if ((chat.type === 'CHANNEL' || chat.type === 'COMMUNITY') && m.role === 'MEMBER') {
+    throw new ApiError(403, 'Only admins can unpin here');
+  }
+  await prisma.chat.update({ where: { id: chatId }, data: { pinnedMessageId: null } });
+}
+
+// ------------------------------------------------------------- message info
+
+/** For my own message: who it was delivered to / read by (groups and private chats). */
+export async function messageInfo(userId: string, messageId: string) {
+  const msg = await prisma.message.findUnique({
+    where: { id: messageId },
+    select: { senderId: true, chatId: true, createdAt: true, chat: { select: { type: true } } },
+  });
+  if (!msg) throw new ApiError(404, 'Message not found');
+  if (msg.senderId !== userId) throw new ApiError(403, 'You can only see info of your own messages');
+  if (msg.chat.type === 'CHANNEL' || msg.chat.type === 'COMMUNITY') {
+    throw new ApiError(400, 'Message info is not kept for channels');
+  }
+  const receipts = await prisma.messageReceipt.findMany({
+    where: { messageId },
+    include: { user: { select: userSelect } },
+  });
+  const readBy = receipts.filter((r) => r.readAt).sort((a, b) => a.readAt!.getTime() - b.readAt!.getTime());
+  const deliveredOnly = receipts.filter((r) => !r.readAt && r.deliveredAt);
+  const waiting = receipts.filter((r) => !r.readAt && !r.deliveredAt);
+  return {
+    sentAt: msg.createdAt,
+    readBy: readBy.map((r) => ({ user: lite(r.user), at: r.readAt })),
+    deliveredTo: deliveredOnly.map((r) => ({ user: lite(r.user), at: r.deliveredAt })),
+    waiting: waiting.map((r) => lite(r.user)),
+  };
+}
+
+// ------------------------------------------------------ disappearing messages
+
+const DISAPPEAR_CHOICES = [86400, 604800, 7776000]; // 24 hours, 7 days, 90 days
+
+/** Turn disappearing messages on / off. Private chats: either person. Groups, channels, communities: admins. */
+export async function setDisappearing(userId: string, chatId: string, seconds: number | null) {
+  if (seconds !== null && !DISAPPEAR_CHOICES.includes(seconds)) throw new ApiError(400, 'Choose 24 hours, 7 days or 90 days');
+  const chat = await prisma.chat.findUnique({ where: { id: chatId }, select: { type: true } });
+  if (!chat) throw new ApiError(404, 'Chat not found');
+  const m = await assertMember(chatId, userId);
+  if (chat.type !== 'DIRECT' && m.role === 'MEMBER') throw new ApiError(403, 'Only admins can change this');
+  await prisma.chat.update({ where: { id: chatId }, data: { disappearAfterSec: seconds } });
 }

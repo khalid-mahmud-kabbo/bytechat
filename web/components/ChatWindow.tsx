@@ -1,19 +1,23 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Camera, Info, Mic, MoreVertical, Paperclip, Phone, Search, Send, Smile, Trash2, Video, X } from 'lucide-react';
+import { ArrowLeft, BarChart3, Camera, Film, Info, MapPin, Mic, MoreVertical, Paperclip, Phone, Pin, Plus, Search, Send, Smile, Timer, Trash2, Video, X } from 'lucide-react';
 import Avatar from './Avatar';
 import EmojiPicker from './EmojiPicker';
 import ForwardModal from './ForwardModal';
+import GifPicker from './GifPicker';
 import MessageBubble from './MessageBubble';
+import MessageInfoModal from './MessageInfoModal';
+import PollModal from './PollModal';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import { startCall } from '@/lib/call-manager';
-import { editMessage, imageSize, markChatRead, sendMedia, sendText, sendTyping } from '@/lib/chat-actions';
+import { editMessage, imageSize, markChatRead, pinMessage, sendMedia, sendSpecial, sendText, sendTyping } from '@/lib/chat-actions';
 import { useChatStore } from '@/lib/chat-store';
-import { dayLabel, formatListTime, lastSeenText, messagePreview } from '@/lib/format';
+import { dayLabel, durationLabel, formatListTime, lastSeenText, messagePreview } from '@/lib/format';
+import { useStarred } from '@/lib/starred-store';
 import { useVoiceRecorder } from '@/lib/use-voice-recorder';
-import type { Chat, Message } from '@/lib/types';
+import { canPost, displayName, isBroadcast, type Chat, type Message } from '@/lib/types';
 
 const EMPTY: string[] = [];
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -35,6 +39,13 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
   const [forwardMsg, setForwardMsg] = useState<Message | null>(null);
   const [showEmoji, setShowEmoji] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const [showGif, setShowGif] = useState(false);
+  const [showPoll, setShowPoll] = useState(false);
+  const [showMore, setShowMore] = useState(false);
+  const [infoMsg, setInfoMsg] = useState<Message | null>(null);
+  const [tagged, setTagged] = useState<Record<string, string>>({}); // people tagged with @ in this message: id -> name
+  const [mentionQ, setMentionQ] = useState<string | null>(null);
+  const loadStars = useStarred((st) => st.load);
 
   // search inside this chat
   const [searching, setSearching] = useState(false);
@@ -50,6 +61,17 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
   const cameraRef = useRef<HTMLInputElement>(null);
   const typingState = useRef<{ on: boolean; timer?: number }>({ on: false });
   const voice = useVoiceRecorder();
+
+  useEffect(() => {
+    void loadStars();
+  }, [loadStars]);
+
+  // the "Search" button in the info panel
+  useEffect(() => {
+    const open = () => setSearching(true);
+    window.addEventListener('hn:chat-search', open);
+    return () => window.removeEventListener('hn:chat-search', open);
+  }, []);
 
   // load the latest messages the first time this chat is opened
   useEffect(() => {
@@ -161,6 +183,10 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
 
   function onType(value: string) {
     setText(value);
+    if (chat.type === 'GROUP') {
+      const m = /(?:^|\s)@([^\s@]{0,25})$/.exec(value);
+      setMentionQ(m ? m[1] : null);
+    }
     if (!value.trim()) return stopTyping();
     if (!typingState.current.on) {
       typingState.current.on = true;
@@ -170,12 +196,35 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
     typingState.current.timer = window.setTimeout(stopTyping, 2500);
   }
 
+  function pickMention(id: string, name: string) {
+    setTagged((t) => ({ ...t, [id]: name }));
+    onType(text.replace(/@([^\s@]{0,25})$/, `@${name} `));
+    setMentionQ(null);
+  }
+
+  async function shareLocation() {
+    setShowMore(false);
+    if (!navigator.geolocation) return alert('Your browser cannot share location');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        stick.current = true;
+        sendSpecial(chat.id, 'LOCATION', { text: JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude }) }, replyTo);
+        setReplyTo(null);
+      },
+      () => alert('Allow location access to share where you are'),
+    );
+  }
+
   function submit() {
     const body = text.trim();
     if (!body) return;
     stick.current = true;
+    // only the people whose "@Name" is still in the text are really tagged
+    const mentionIds = Object.entries(tagged).filter(([, n]) => body.includes(`@${n}`)).map(([id]) => id);
     if (editing) editMessage(editing.id, body);
-    else sendText(chat.id, body, replyTo);
+    else sendText(chat.id, body, replyTo, mentionIds);
+    setTagged({});
+    setMentionQ(null);
     setEditing(null);
     setReplyTo(null);
     setText('');
@@ -219,11 +268,17 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
     setHits([]);
   }
 
+  const now = Date.now();
+  const visible = messages?.filter((m) => !m.expiresAt || new Date(m.expiresAt).getTime() > now);
   const typingNames = typingIds.map((id) => chat.members.find((m) => m.id === id)?.name ?? 'Someone');
   const subtitle = typingIds.length
     ? chat.type === 'GROUP'
       ? `${typingNames[0]} is typing...`
       : 'typing...'
+    : chat.type === 'CHANNEL'
+      ? `${chat.memberCount ?? 0} followers`
+      : chat.type === 'COMMUNITY'
+        ? `Announcements · ${chat.memberCount ?? 0} members`
     : chat.type === 'GROUP'
       ? `${chat.members.length} members`
       : chat.peer?.isOnline
@@ -232,20 +287,17 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
   const subtitleLive = typingIds.length > 0 || chat.peer?.isOnline;
 
   return (
-    <section className="flex h-full min-w-0 flex-1 flex-col bg-app">
-      <header className="flex items-center gap-3 border-b border-line bg-panel px-4 py-3">
+    <section className="flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-panel md:rounded-3xl md:shadow-sm">
+      <header className="flex items-center gap-3 border-b border-line bg-panel px-5 py-3.5">
         <button onClick={onBack} className="rounded-lg p-1 md:hidden" aria-label="Back">
           <ArrowLeft size={20} />
         </button>
-        <Avatar name={chat.title} src={chat.avatarUrl} size={44} group={chat.type === 'GROUP' && !chat.avatarUrl} />
+        <Avatar name={chat.title} src={chat.avatarUrl} size={44} group={chat.type === 'GROUP' && !chat.avatarUrl} broadcast={chat.type === 'CHANNEL'} />
         <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{chat.title}</div>
+          <div className="truncate text-[17px] font-bold">{chat.title}</div>
           <div className={`truncate text-xs ${subtitleLive ? 'font-medium text-brand' : 'text-muted'}`}>{subtitle}</div>
         </div>
         <div className="flex items-center gap-1 text-ink/80">
-          <button onClick={() => (searching ? closeSearch() : setSearching(true))} className="rounded-full p-2.5 hover:bg-soft" aria-label="Search in chat">
-            <Search size={20} />
-          </button>
           {chat.peer && (
             <>
               <button onClick={() => void startCall(chat.peer!, 'VIDEO')} className="rounded-full p-2.5 hover:bg-soft" aria-label="Video call">
@@ -256,6 +308,9 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
               </button>
             </>
           )}
+          <button onClick={() => (searching ? closeSearch() : setSearching(true))} className="rounded-full p-2.5 hover:bg-soft" aria-label="Search in chat">
+            <Search size={20} />
+          </button>
           <button onClick={onToggleInfo} className="hidden rounded-full p-2.5 hover:bg-soft xl:block" aria-label="Chat info">
             <Info size={20} />
           </button>
@@ -304,7 +359,26 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
         </div>
       )}
 
-      <div ref={boxRef} onScroll={onScroll} className="flex-1 space-y-3 overflow-y-auto p-5">
+      {chat.disappearAfterSec && (
+        <div className="flex items-center gap-2 border-b border-line bg-soft/60 px-4 py-1.5 text-xs">
+          <Timer size={14} className="text-brand" /> New messages disappear after {durationLabel(chat.disappearAfterSec)}
+        </div>
+      )}
+      {chat.pinnedMessage && (
+        <div className="flex items-center gap-2 border-b border-line bg-panel px-4 py-1.5 text-sm">
+          <Pin size={14} className="shrink-0 text-brand" />
+          <button onClick={() => void jumpTo(chat.pinnedMessage!.id)} className="min-w-0 flex-1 truncate text-left">
+            {messagePreview(chat.pinnedMessage)}
+          </button>
+          {canPost(chat) && (
+            <button onClick={() => void pinMessage(chat.id, null)} aria-label="Unpin" className="rounded-full p-1 hover:bg-soft">
+              <X size={14} />
+            </button>
+          )}
+        </div>
+      )}
+
+      <div ref={boxRef} onScroll={onScroll} className="wallpaper flex-1 space-y-3 overflow-y-auto px-6 py-5">
         {hasMore && (
           <div className="text-center">
             <button onClick={() => void loadOlder()} disabled={loadingOlder} className="rounded-lg bg-panel px-3 py-1 text-xs font-medium text-brand shadow-sm">
@@ -313,21 +387,21 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
           </div>
         )}
         {!messages && <p className="text-center text-sm text-muted">Loading messages...</p>}
-        {messages?.map((m, i) => {
-          const prev = messages[i - 1];
+        {visible?.map((m, i) => {
+          const prev = visible[i - 1];
           const newDay = !prev || dayLabel(prev.createdAt) !== dayLabel(m.createdAt);
           return (
             <Fragment key={m.id}>
               {newDay && (
                 <div className="text-center">
-                  <span className="rounded-lg bg-panel px-3 py-1 text-xs font-medium text-muted shadow-sm">{dayLabel(m.createdAt)}</span>
+                  <span className="rounded-full bg-panel/90 px-4 py-1.5 text-xs font-semibold text-muted shadow-sm">{dayLabel(m.createdAt)}</span>
                 </div>
               )}
-              <MessageBubble m={m} chat={chat} meId={me.id} onReply={setReplyTo} onEdit={startEdit} onForward={setForwardMsg} />
+              <MessageBubble m={m} chat={chat} meId={me.id} onReply={setReplyTo} onEdit={startEdit} onForward={setForwardMsg} onInfo={setInfoMsg} />
             </Fragment>
           );
         })}
-        {messages && messages.length === 0 && <p className="pt-10 text-center text-sm text-muted">No messages yet. Say hi 👋</p>}
+        {visible && visible.length === 0 && <p className="pt-10 text-center text-sm text-muted">No messages yet. Say hi 👋</p>}
         <div ref={endRef} />
       </div>
 
@@ -354,11 +428,39 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
         </div>
       )}
 
-      <footer className="relative flex items-center gap-3 p-4">
+      {!canPost(chat) ? (
+        <footer className="border-t border-line bg-panel p-4 text-center text-sm text-muted">
+          {chat.type === 'CHANNEL' ? 'Only channel admins can post here' : 'Only community admins can post here'}
+        </footer>
+      ) : (
+      <footer className="wallpaper relative flex items-center gap-3 border-t border-line/40 px-5 pb-4 pt-3">
         {showEmoji && <EmojiPicker onPick={(e) => onType(text + e)} />}
+        {showGif && (
+          <GifPicker
+            onClose={() => setShowGif(false)}
+            onPick={(g) => {
+              stick.current = true;
+              sendSpecial(chat.id, 'GIF', { text: JSON.stringify({ url: g.url, previewUrl: g.previewUrl, w: g.width, h: g.height }) }, replyTo);
+              setReplyTo(null);
+              setShowGif(false);
+            }}
+          />
+        )}
+        {mentionQ !== null && (
+          <div className="absolute bottom-full left-4 z-30 mb-2 w-64 overflow-hidden rounded-2xl border border-line bg-panel py-1 shadow-xl">
+            {chat.members
+              .filter((m) => m.id !== me.id && displayName(m).toLowerCase().includes(mentionQ.toLowerCase()))
+              .slice(0, 5)
+              .map((m) => (
+                <button key={m.id} onClick={() => pickMention(m.id, displayName(m))} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-soft">
+                  <Avatar name={displayName(m)} src={m.avatarUrl} size={28} /> {displayName(m)}
+                </button>
+              ))}
+          </div>
+        )}
 
         {voice.recording ? (
-          <div className="flex h-12 flex-1 items-center gap-3 rounded-2xl bg-panel px-4 shadow-sm">
+          <div className="flex h-14 flex-1 items-center gap-3.5 rounded-full bg-panel px-5 shadow-md ring-1 ring-line/60">
             <button onClick={voice.cancel} aria-label="Cancel recording" className="text-red-500">
               <Trash2 size={20} />
             </button>
@@ -369,7 +471,7 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
             <span className="text-sm text-muted">Recording...</span>
           </div>
         ) : (
-          <div className="flex h-12 flex-1 items-center gap-3 rounded-2xl bg-panel px-4 shadow-sm">
+          <div className="flex h-14 flex-1 items-center gap-3.5 rounded-full bg-panel px-5 shadow-md ring-1 ring-line/60">
             <button onClick={() => setShowEmoji((v) => !v)} aria-label="Emoji" className="text-muted">
               <Smile size={22} />
             </button>
@@ -380,6 +482,18 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
               placeholder="Type a message..."
               className="flex-1 bg-transparent outline-none placeholder:text-muted"
             />
+            <div className="relative">
+              <button onClick={() => setShowMore((v) => !v)} aria-label="More" className="text-muted">
+                <Plus size={21} />
+              </button>
+              {showMore && (
+                <div className="absolute bottom-full right-0 z-30 mb-3 w-44 overflow-hidden rounded-2xl border border-line bg-panel py-1 text-sm shadow-xl">
+                  <button onClick={() => { setShowMore(false); setShowGif(true); }} className="flex w-full items-center gap-2 px-4 py-2 hover:bg-soft"><Film size={16} /> GIF</button>
+                  <button onClick={() => { setShowMore(false); setShowPoll(true); }} className="flex w-full items-center gap-2 px-4 py-2 hover:bg-soft"><BarChart3 size={16} /> Poll</button>
+                  <button onClick={() => void shareLocation()} className="flex w-full items-center gap-2 px-4 py-2 hover:bg-soft"><MapPin size={16} /> Location</button>
+                </div>
+              )}
+            </div>
             <button onClick={() => fileRef.current?.click()} aria-label="Attach file" className="text-muted">
               <Paperclip size={20} />
             </button>
@@ -392,21 +506,34 @@ export default function ChatWindow({ chat, onBack, onToggleInfo }: Props) {
         )}
 
         {voice.recording ? (
-          <button onClick={sendVoice} className="grid h-12 w-12 place-items-center rounded-full bg-brand text-white" aria-label="Send voice message">
+          <button onClick={sendVoice} className="grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg shadow-brand/30 transition hover:bg-brand-dark" aria-label="Send voice message">
             <Send size={20} />
           </button>
         ) : text.trim() ? (
-          <button onClick={submit} className="grid h-12 w-12 place-items-center rounded-full bg-brand text-white" aria-label="Send">
+          <button onClick={submit} className="grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg shadow-brand/30 transition hover:bg-brand-dark" aria-label="Send">
             <Send size={20} />
           </button>
         ) : (
-          <button onClick={() => void voice.start()} className="grid h-12 w-12 place-items-center rounded-full bg-brand text-white" aria-label="Record voice message">
+          <button onClick={() => void voice.start()} className="grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg shadow-brand/30 transition hover:bg-brand-dark" aria-label="Record voice message">
             <Mic size={20} />
           </button>
         )}
       </footer>
+      )}
 
       {forwardMsg && <ForwardModal message={forwardMsg} onClose={() => setForwardMsg(null)} />}
+      {infoMsg && <MessageInfoModal messageId={infoMsg.id} onClose={() => setInfoMsg(null)} />}
+      {showPoll && (
+        <PollModal
+          onClose={() => setShowPoll(false)}
+          onSend={(poll) => {
+            stick.current = true;
+            sendSpecial(chat.id, 'POLL', { poll }, replyTo);
+            setReplyTo(null);
+            setShowPoll(false);
+          }}
+        />
+      )}
     </section>
   );
 }

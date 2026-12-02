@@ -1,16 +1,18 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Archive, ArchiveRestore, ArrowLeft, BellOff, MoreVertical, Pin, Search, SquarePen } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, BellOff, Check, CheckCheck, CheckCheck as DoubleTick, ListFilter, MoreVertical, Pin, Search, SquarePen } from 'lucide-react';
 import Avatar from './Avatar';
+import ChannelsModal from './ChannelsModal';
 import NewChatModal from './NewChatModal';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
-import { isMuted, MUTE_FOREVER, muteFor, setChatSettings } from '@/lib/chat-actions';
+import { isMuted, markChatRead, MUTE_FOREVER, muteFor, setChatSettings } from '@/lib/chat-actions';
 import { useChatStore } from '@/lib/chat-store';
 import { formatListTime, messagePreview } from '@/lib/format';
 import type { Chat } from '@/lib/types';
 
+type Filter = 'all' | 'personal' | 'groups' | 'unread' | 'channels';
 type Hit = { id: string; chatId: string; senderId: string; text: string; createdAt: string; chatTitle: string };
 
 const HOUR = 3_600_000;
@@ -23,12 +25,16 @@ export default function ChatList() {
   const typing = useChatStore((s) => s.typing);
   const setActive = useChatStore((s) => s.setActive);
 
-  const [q, setQ] = useState('');
+  const q = useChatStore((s) => s.query); // the search box lives in the top bar
+  const setQ = useChatStore((s) => s.setQuery);
+  const [filterMenu, setFilterMenu] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [archived, setArchived] = useState<Chat[]>([]);
   const [hits, setHits] = useState<Hit[]>([]);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [channelsMode, setChannelsMode] = useState<'find' | 'create' | null>(null);
 
   const loadArchived = () =>
     api<{ chats: Chat[] }>('/chats?archived=1')
@@ -55,10 +61,30 @@ export default function ChatList() {
 
   const source = showArchived ? archived : chats.filter((c) => !c.archivedAt);
   const filtered = useMemo(
-    () => source.filter((c) => c.title.toLowerCase().includes(q.trim().toLowerCase())),
+    () =>
+      source.filter((c) => {
+        if (c.type === 'COMMUNITY') return false; // communities have their own page
+        if (!c.title.toLowerCase().includes(q.trim().toLowerCase())) return false;
+        if (showArchived) return true;
+        return filter === 'all' ? c.type !== 'CHANNEL' : filter === 'personal' ? c.type === 'DIRECT' : filter === 'groups' ? c.type === 'GROUP' : filter === 'unread' ? c.unread > 0 && c.type !== 'CHANNEL' : c.type === 'CHANNEL';
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [source, q],
+    [source, q, filter, showArchived],
   );
+
+  const live = chats.filter((c) => !c.archivedAt && c.type !== 'COMMUNITY');
+  const counts: Record<Filter, number> = {
+    all: live.filter((c) => c.type !== 'CHANNEL').length,
+    personal: live.filter((c) => c.type === 'DIRECT').length,
+    groups: live.filter((c) => c.type === 'GROUP').length,
+    unread: live.filter((c) => c.unread > 0 && c.type !== 'CHANNEL').length,
+    channels: live.filter((c) => c.type === 'CHANNEL').length,
+  };
+
+  async function markAllRead() {
+    setFilterMenu(false);
+    for (const c of live.filter((x) => x.unread > 0)) markChatRead(c.id);
+  }
 
   async function act(chat: Chat, patch: Parameters<typeof setChatSettings>[1]) {
     setMenuFor(null);
@@ -80,40 +106,74 @@ export default function ChatList() {
   }
 
   return (
-    <section className="flex h-full w-full flex-col border-r border-line bg-panel md:w-[360px] md:shrink-0">
-      <div className="flex items-center gap-3 p-4">
+    <section className="flex h-full w-full flex-col overflow-hidden bg-panel md:w-[380px] md:shrink-0 md:rounded-3xl md:shadow-sm">
+      <div className="flex items-center gap-3 px-5 pb-2 pt-5">
         {showArchived && (
           <button onClick={() => setShowArchived(false)} aria-label="Back" className="rounded-lg p-1">
             <ArrowLeft size={20} />
           </button>
         )}
-        <label className="flex h-11 flex-1 items-center gap-2 rounded-xl bg-app px-3 text-muted">
-          <Search size={18} />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={showArchived ? 'Search archived chats...' : 'Search chats and messages...'}
-            className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
-          />
-        </label>
-        <button
-          onClick={() => setShowNew(true)}
-          className="grid h-11 w-11 place-items-center rounded-xl bg-brand text-white"
-          aria-label="New chat"
-        >
-          <SquarePen size={19} />
+        <h1 className="flex-1 text-[26px] font-extrabold tracking-tight">{showArchived ? 'Archived' : 'Chats'}</h1>
+        <div className="relative">
+          <button onClick={() => setFilterMenu((v) => !v)} aria-label="Filter" className="grid h-10 w-10 place-items-center rounded-full text-ink/75 hover:bg-soft">
+            <ListFilter size={20} />
+          </button>
+          {filterMenu && (
+            <>
+              <div className="fixed inset-0 z-10" onClick={() => setFilterMenu(false)} />
+              <div className="absolute right-0 top-11 z-20 w-52 overflow-hidden rounded-2xl border border-line bg-panel py-1 text-sm shadow-xl">
+                <button onClick={() => { setShowArchived(true); setFilterMenu(false); }} className="flex w-full items-center gap-2 px-4 py-2.5 hover:bg-soft">
+                  <Archive size={16} /> Archived chats
+                </button>
+                <button onClick={() => void markAllRead()} className="flex w-full items-center gap-2 px-4 py-2.5 hover:bg-soft">
+                  <DoubleTick size={16} /> Mark all as read
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+        <button onClick={() => setShowNew(true)} className="grid h-10 w-10 place-items-center rounded-full text-brand transition hover:bg-soft" aria-label="New chat">
+          <SquarePen size={21} />
         </button>
       </div>
 
+      {/* on phones the top bar search is not shown in full, so keep a search box here */}
+      <div className="px-4 pb-2 md:hidden">
+        <label className="flex h-11 items-center gap-2 rounded-full bg-app px-4 text-muted">
+          <Search size={18} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats and messages..." className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted" />
+        </label>
+      </div>
+
+      {!showArchived && (
+        <div className="flex gap-2 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none]">
+          {(['all', 'personal', 'groups', 'unread', 'channels'] as Filter[]).map((f) => {
+            const on = filter === f;
+            return (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                  on ? 'bg-brand text-white shadow-sm' : 'bg-app text-ink/80 hover:bg-soft'
+                }`}
+              >
+                {f[0].toUpperCase() + f.slice(1)}
+                {(f === 'all' || f === 'unread' || (f === 'channels' && counts.channels > 0)) && counts[f] > 0 && (
+                  <span className={`rounded-full px-1.5 text-xs ${on ? 'bg-white/25' : 'bg-line text-muted'}`}>{counts[f]}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!showArchived && filter === 'channels' && (
+        <div className="flex gap-2 px-4 pb-2">
+          <button onClick={() => setChannelsMode('find')} className="flex-1 rounded-xl border border-line py-2 text-sm font-medium hover:bg-soft">Find channels</button>
+          <button onClick={() => setChannelsMode('create')} className="flex-1 rounded-xl bg-brand py-2 text-sm font-medium text-white">Create channel</button>
+        </div>
+      )}
+
       <div className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
-        {!showArchived && (
-          <button
-            onClick={() => setShowArchived(true)}
-            className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-soft/60"
-          >
-            <Archive size={18} /> Archived chats
-          </button>
-        )}
         {showArchived && <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted">Archived</p>}
 
         {filtered.map((c) => {
@@ -126,15 +186,15 @@ export default function ChatList() {
               tabIndex={0}
               onClick={() => setActive(c.id)}
               onKeyDown={(e) => e.key === 'Enter' && setActive(c.id)}
-              className={`group relative flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 text-left transition ${
-                c.id === activeId ? 'bg-soft' : 'hover:bg-soft/60'
+              className={`group relative flex w-full cursor-pointer items-center gap-3.5 rounded-2xl px-3 py-3 text-left transition ${
+                c.id === activeId ? 'bg-soft ring-1 ring-brand/10' : 'hover:bg-soft/50'
               }`}
             >
-              <Avatar name={c.title} src={c.avatarUrl} online={c.peer?.isOnline} group={c.type === 'GROUP' && !c.avatarUrl} />
+              <Avatar name={c.title} src={c.avatarUrl} online={c.peer?.isOnline} group={c.type === 'GROUP' && !c.avatarUrl} broadcast={c.type === 'CHANNEL'} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-semibold">{c.title}</span>
-                  <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
+                  <span className="truncate text-[15.5px] font-bold">{c.title}</span>
+                  <span className={`flex shrink-0 items-center gap-1 text-xs ${c.unread > 0 && !muted ? 'font-semibold text-brand' : 'text-muted'}`}>
                     {muted && <BellOff size={12} />}
                     {formatListTime(c.lastMessageAt)}
                   </span>
@@ -143,7 +203,14 @@ export default function ChatList() {
                   {isTyping ? (
                     <span className="truncate text-sm font-medium text-brand">typing...</span>
                   ) : (
-                    <span className="truncate text-sm text-muted">{messagePreview(c.lastMessage, meId, c.type === 'GROUP')}</span>
+                    <span className="flex min-w-0 items-center gap-1 text-sm text-muted">
+                      {c.lastMessage && c.lastMessage.senderId === meId && c.type !== 'GROUP' && !c.lastMessage.deletedAt && (
+                        c.lastMessage.status === 'sent' || c.lastMessage.pending
+                          ? <Check size={16} className="shrink-0" />
+                          : <CheckCheck size={16} className={`shrink-0 ${c.lastMessage.status === 'read' ? 'text-sky-500' : ''}`} />
+                      )}
+                      <span className="truncate">{messagePreview(c.lastMessage, meId, c.type === 'GROUP')}</span>
+                    </span>
                   )}
                   <span className="flex shrink-0 items-center gap-1">
                     {c.pinnedAt && <Pin size={13} className="text-muted" />}
@@ -228,6 +295,7 @@ export default function ChatList() {
       </div>
 
       {showNew && <NewChatModal mode="chat" onClose={() => setShowNew(false)} />}
+      {channelsMode && <ChannelsModal start={channelsMode} onClose={() => setChannelsMode(null)} />}
     </section>
   );
 }

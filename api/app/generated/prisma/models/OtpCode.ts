@@ -37,6 +37,7 @@ export type OtpCodeSumAggregateOutputType = {
 export type OtpCodeMinAggregateOutputType = {
   id: string | null
   phone: string | null
+  email: string | null
   codeHash: string | null
   attempts: number | null
   expiresAt: Date | null
@@ -47,6 +48,7 @@ export type OtpCodeMinAggregateOutputType = {
 export type OtpCodeMaxAggregateOutputType = {
   id: string | null
   phone: string | null
+  email: string | null
   codeHash: string | null
   attempts: number | null
   expiresAt: Date | null
@@ -57,6 +59,7 @@ export type OtpCodeMaxAggregateOutputType = {
 export type OtpCodeCountAggregateOutputType = {
   id: number
   phone: number
+  email: number
   codeHash: number
   attempts: number
   expiresAt: number
@@ -77,6 +80,7 @@ export type OtpCodeSumAggregateInputType = {
 export type OtpCodeMinAggregateInputType = {
   id?: true
   phone?: true
+  email?: true
   codeHash?: true
   attempts?: true
   expiresAt?: true
@@ -87,6 +91,7 @@ export type OtpCodeMinAggregateInputType = {
 export type OtpCodeMaxAggregateInputType = {
   id?: true
   phone?: true
+  email?: true
   codeHash?: true
   attempts?: true
   expiresAt?: true
@@ -97,6 +102,7 @@ export type OtpCodeMaxAggregateInputType = {
 export type OtpCodeCountAggregateInputType = {
   id?: true
   phone?: true
+  email?: true
   codeHash?: true
   attempts?: true
   expiresAt?: true
@@ -193,7 +199,8 @@ export type OtpCodeGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type OtpCodeGroupByOutputType = {
   id: string
-  phone: string
+  phone: string | null
+  email: string | null
   codeHash: string
   attempts: number
   expiresAt: Date
@@ -226,7 +233,8 @@ export type OtpCodeWhereInput = {
   OR?: Prisma.OtpCodeWhereInput[]
   NOT?: Prisma.OtpCodeWhereInput | Prisma.OtpCodeWhereInput[]
   id?: Prisma.StringFilter<"OtpCode"> | string
-  phone?: Prisma.StringFilter<"OtpCode"> | string
+  phone?: Prisma.StringNullableFilter<"OtpCode"> | string | null
+  email?: Prisma.StringNullableFilter<"OtpCode"> | string | null
   codeHash?: Prisma.StringFilter<"OtpCode"> | string
   attempts?: Prisma.IntFilter<"OtpCode"> | number
   expiresAt?: Prisma.DateTimeFilter<"OtpCode"> | Date | string
@@ -236,7 +244,8 @@ export type OtpCodeWhereInput = {
 
 export type OtpCodeOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  phone?: Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   codeHash?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -249,7 +258,8 @@ export type OtpCodeWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.OtpCodeWhereInput | Prisma.OtpCodeWhereInput[]
   OR?: Prisma.OtpCodeWhereInput[]
   NOT?: Prisma.OtpCodeWhereInput | Prisma.OtpCodeWhereInput[]
-  phone?: Prisma.StringFilter<"OtpCode"> | string
+  phone?: Prisma.StringNullableFilter<"OtpCode"> | string | null
+  email?: Prisma.StringNullableFilter<"OtpCode"> | string | null
   codeHash?: Prisma.StringFilter<"OtpCode"> | string
   attempts?: Prisma.IntFilter<"OtpCode"> | number
   expiresAt?: Prisma.DateTimeFilter<"OtpCode"> | Date | string
@@ -259,7 +269,8 @@ export type OtpCodeWhereUniqueInput = Prisma.AtLeast<{
 
 export type OtpCodeOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  phone?: Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   codeHash?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -277,7 +288,8 @@ export type OtpCodeScalarWhereWithAggregatesInput = {
   OR?: Prisma.OtpCodeScalarWhereWithAggregatesInput[]
   NOT?: Prisma.OtpCodeScalarWhereWithAggregatesInput | Prisma.OtpCodeScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"OtpCode"> | string
-  phone?: Prisma.StringWithAggregatesFilter<"OtpCode"> | string
+  phone?: Prisma.StringNullableWithAggregatesFilter<"OtpCode"> | string | null
+  email?: Prisma.StringNullableWithAggregatesFilter<"OtpCode"> | string | null
   codeHash?: Prisma.StringWithAggregatesFilter<"OtpCode"> | string
   attempts?: Prisma.IntWithAggregatesFilter<"OtpCode"> | number
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"OtpCode"> | Date | string
@@ -287,7 +299,8 @@ export type OtpCodeScalarWhereWithAggregatesInput = {
 
 export type OtpCodeCreateInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
   codeHash: string
   attempts?: number
   expiresAt: Date | string
@@ -297,7 +310,8 @@ export type OtpCodeCreateInput = {
 
 export type OtpCodeUncheckedCreateInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
   codeHash: string
   attempts?: number
   expiresAt: Date | string
@@ -307,7 +321,8 @@ export type OtpCodeUncheckedCreateInput = {
 
 export type OtpCodeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -317,7 +332,8 @@ export type OtpCodeUpdateInput = {
 
 export type OtpCodeUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -327,7 +343,8 @@ export type OtpCodeUncheckedUpdateInput = {
 
 export type OtpCodeCreateManyInput = {
   id?: string
-  phone: string
+  phone?: string | null
+  email?: string | null
   codeHash: string
   attempts?: number
   expiresAt: Date | string
@@ -337,7 +354,8 @@ export type OtpCodeCreateManyInput = {
 
 export type OtpCodeUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -347,7 +365,8 @@ export type OtpCodeUpdateManyMutationInput = {
 
 export type OtpCodeUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -358,6 +377,7 @@ export type OtpCodeUncheckedUpdateManyInput = {
 export type OtpCodeCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
   codeHash?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -372,6 +392,7 @@ export type OtpCodeAvgOrderByAggregateInput = {
 export type OtpCodeMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
   codeHash?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -382,6 +403,7 @@ export type OtpCodeMaxOrderByAggregateInput = {
 export type OtpCodeMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  email?: Prisma.SortOrder
   codeHash?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -406,6 +428,7 @@ export type IntFieldUpdateOperationsInput = {
 export type OtpCodeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   phone?: boolean
+  email?: boolean
   codeHash?: boolean
   attempts?: boolean
   expiresAt?: boolean
@@ -416,6 +439,7 @@ export type OtpCodeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type OtpCodeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   phone?: boolean
+  email?: boolean
   codeHash?: boolean
   attempts?: boolean
   expiresAt?: boolean
@@ -426,6 +450,7 @@ export type OtpCodeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type OtpCodeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   phone?: boolean
+  email?: boolean
   codeHash?: boolean
   attempts?: boolean
   expiresAt?: boolean
@@ -436,6 +461,7 @@ export type OtpCodeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type OtpCodeSelectScalar = {
   id?: boolean
   phone?: boolean
+  email?: boolean
   codeHash?: boolean
   attempts?: boolean
   expiresAt?: boolean
@@ -443,14 +469,15 @@ export type OtpCodeSelectScalar = {
   createdAt?: boolean
 }
 
-export type OtpCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "phone" | "codeHash" | "attempts" | "expiresAt" | "consumedAt" | "createdAt", ExtArgs["result"]["otpCode"]>
+export type OtpCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "phone" | "email" | "codeHash" | "attempts" | "expiresAt" | "consumedAt" | "createdAt", ExtArgs["result"]["otpCode"]>
 
 export type $OtpCodePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "OtpCode"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    phone: string
+    phone: string | null
+    email: string | null
     codeHash: string
     attempts: number
     expiresAt: Date
@@ -881,6 +908,7 @@ export interface Prisma__OtpCodeClient<T, Null = never, ExtArgs extends runtime.
 export interface OtpCodeFieldRefs {
   readonly id: Prisma.FieldRef<"OtpCode", 'String'>
   readonly phone: Prisma.FieldRef<"OtpCode", 'String'>
+  readonly email: Prisma.FieldRef<"OtpCode", 'String'>
   readonly codeHash: Prisma.FieldRef<"OtpCode", 'String'>
   readonly attempts: Prisma.FieldRef<"OtpCode", 'Int'>
   readonly expiresAt: Prisma.FieldRef<"OtpCode", 'DateTime'>

@@ -17,6 +17,8 @@ enum UserRole {
 enum ChatType {
   DIRECT
   GROUP
+  CHANNEL   // one-way broadcast: owner/admins post, followers read
+  COMMUNITY // a community's announcement chat; its groups point to it with communityId
 }
 
 enum MemberRole {
@@ -33,18 +35,26 @@ enum MessageType {
   VOICE
   DOCUMENT
   SYSTEM
+  LOCATION // text = JSON {lat, lng}
+  CONTACT  // text = JSON {name, phone}
+  POLL     // see Poll
+  GIF      // text = JSON {url, previewUrl, w, h} (Giphy)
 }
 
 model User {
   id         String    @id @default(cuid())
-  phone      String    @unique
+  phone      String?   @unique // old accounts only
+  email      String?   @unique
+  hideLastSeen     Boolean @default(false) // privacy: others cannot see online / last seen
+  hideReadReceipts Boolean @default(false) // privacy: senders do not get blue ticks from me
   name       String?
-  about      String    @default("Hey there! I am using ByteChat")
+  about      String    @default("Hey there! I am using Hey Now BD")
   avatarUrl  String?
   role       UserRole  @default(USER)
   isBanned   Boolean   @default(false)
   isOnline   Boolean   @default(false)
   lastSeenAt DateTime?
+  deletedAt  DateTime?  // the person deleted their account (data is wiped, old messages show "Deleted account")
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
@@ -53,6 +63,8 @@ model User {
   messages      Message[]
   receipts      MessageReceipt[]
   reactions     Reaction[]
+  starred       StarredMessage[]
+  pollVotes     PollVote[]
   media         Media[]
   chatsCreated  Chat[]           @relation("ChatCreator")
   blocksMade    Block[]          @relation("Blocker")
@@ -62,13 +74,15 @@ model User {
   callsMade     CallLog[]        @relation("Caller")
   callsGot      CallLog[]        @relation("Callee")
   pushSubs      PushSubscription[]
+  deviceTokens  DeviceToken[]
 
   @@index([createdAt])
 }
 
 model OtpCode {
   id         String    @id @default(cuid())
-  phone      String
+  phone      String?
+  email      String?
   codeHash   String
   attempts   Int       @default(0)
   expiresAt  DateTime
@@ -76,6 +90,7 @@ model OtpCode {
   createdAt  DateTime  @default(now())
 
   @@index([phone, createdAt])
+  @@index([email, createdAt])
 }
 
 model RefreshToken {
@@ -86,11 +101,30 @@ model RefreshToken {
   revokedAt DateTime?
   userAgent String?
   ip        String?
+  deviceName String?   // e.g. "Chrome on Windows" (devices linked by QR code)
+  linked    Boolean   @default(false) // true = a linked device (web), shown in Settings > Linked devices
   createdAt DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+// a web / desktop client waiting to be linked: it shows a QR code, the phone approves it
+model LinkRequest {
+  id         String    @id @default(cuid())
+  token      String    @unique // inside the QR code
+  code       String    @unique // short code to type by hand
+  deviceName String?
+  userAgent  String?
+  ip         String?
+  userId     String?   // filled in when the phone approves
+  approvedAt DateTime?
+  claimedAt  DateTime? // the new device collected its login
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+
+  @@index([expiresAt])
 }
 
 model Block {
@@ -112,7 +146,12 @@ model Chat {
   name          String?
   description   String?
   avatarUrl     String?
-  isSystem      Boolean   @default(false) // e.g. "ByteChat Support"
+  isSystem      Boolean   @default(false) // e.g. "Hey Now BD Support"
+  isPublic      Boolean   @default(false) // channels / communities anyone can find and join
+  communityId   String?   // a GROUP that belongs to a community (= the community chat's id)
+  inviteCode    String?   @unique // anyone with the link can join (groups, channels, communities)
+  pinnedMessageId String? // one pinned message shown at the top of the chat
+  disappearAfterSec Int?  // disappearing messages: new messages vanish after this many seconds
   createdById   String?
   lastMessageId String?   @unique
   lastMessageAt DateTime?
@@ -123,8 +162,12 @@ model Chat {
   lastMessage Message?     @relation("ChatLastMessage", fields: [lastMessageId], references: [id], onDelete: SetNull)
   members     ChatMember[]
   messages    Message[]    @relation("ChatMessages")
+  community   Chat?        @relation("CommunityGroups", fields: [communityId], references: [id], onDelete: SetNull)
+  groups      Chat[]       @relation("CommunityGroups")
 
   @@index([lastMessageAt(sort: Desc)])
+  @@index([communityId])
+  @@index([type, isPublic])
 }
 
 model ChatMember {
@@ -181,6 +224,8 @@ model Message {
   clientId  String?
   editedAt  DateTime?
   deletedAt DateTime?   // deleted for everyone
+  expiresAt DateTime?   // disappearing messages: removed by a background job after this time
+  mentionIds String[]   @default([]) // people tagged with @ in a group message
   createdAt DateTime    @default(now())
 
   chat      Chat             @relation("ChatMessages", fields: [chatId], references: [id], onDelete: Cascade)
@@ -191,10 +236,13 @@ model Message {
   lastOfChat Chat?           @relation("ChatLastMessage")
   receipts  MessageReceipt[]
   reactions Reaction[]
+  starredBy StarredMessage[]
+  poll      Poll?
 
   @@unique([senderId, clientId])
   @@index([chatId, createdAt(sort: Desc)])
   @@index([chatId, type, createdAt(sort: Desc)])
+  @@index([expiresAt])
 }
 
 model MessageReceipt {
@@ -221,6 +269,55 @@ model Reaction {
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([messageId, userId])
+}
+
+// a poll sent in a chat (message type POLL)
+model Poll {
+  id        String @id @default(cuid())
+  messageId String @unique
+  question  String
+  multiple  Boolean @default(false) // may people pick more than one option?
+
+  message Message      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  options PollOption[]
+}
+
+model PollOption {
+  id       String @id @default(cuid())
+  pollId   String
+  text     String
+  position Int
+
+  poll  Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes PollVote[]
+
+  @@index([pollId])
+}
+
+model PollVote {
+  optionId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  option PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([optionId, userId])
+  @@index([userId])
+}
+
+// a message one person starred (private bookmark)
+model StarredMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  messageId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, messageId])
+  @@index([userId, createdAt(sort: Desc)])
 }
 
 // ---------------- stories (24h status) ----------------
@@ -302,6 +399,20 @@ model PushSubscription {
   auth      String
   userAgent String?
   createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ---------------- mobile push (Firebase Cloud Messaging) ----------------
+model DeviceToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  platform  String   @default("android")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

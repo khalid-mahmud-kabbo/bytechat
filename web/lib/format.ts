@@ -55,7 +55,22 @@ export function messagePreview(m: Message | null, meId?: string, withYou = false
       return `${prefix}🎵 Audio`;
     case 'DOCUMENT':
       return `${prefix}📄 ${m.media?.fileName ?? 'Document'}`;
+    case 'GIF':
+      return `${prefix}🎞 GIF`;
+    case 'LOCATION':
+      return `${prefix}📍 Location`;
+    case 'CONTACT':
+      return `${prefix}👤 Contact`;
+    case 'POLL':
+      return `${prefix}📊 ${m.poll?.question ?? m.text ?? 'Poll'}`;
     default:
       return `${prefix}${m.text ?? ''}`;
   }
+}
+
+export function durationLabel(seconds: number | null | undefined) {
+  if (!seconds) return 'Off';
+  if (seconds >= 86400 * 60) return '90 days';
+  if (seconds >= 86400 * 5) return '7 days';
+  return '24 hours';
 }

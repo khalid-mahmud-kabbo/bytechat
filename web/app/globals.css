@@ -45,3 +45,27 @@ body {
 }
 
 html, body { height: 100%; }
+
+/* ---- design tokens refined for the new look ---- */
+:root {
+  --bg: #f1f5f3;
+  --wall: #efeae2;
+  --doodle: rgba(0, 0, 0, 0.055);
+}
+.dark {
+  --bg: #0b110e;
+  --wall: #0e1512;
+  --doodle: rgba(255, 255, 255, 0.045);
+}
+
+/* WhatsApp-style doodle wallpaper behind messages */
+.wallpaper {
+  background-color: var(--wall);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%23888' stroke-opacity='0.16' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M14 18h26a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H27l-8 6v-6h-5a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5z'/><path d='M104 30c-3-7-14-5-14 4 0 8 14 15 14 15s14-7 14-15c0-9-11-11-14-4z'/><circle cx='36' cy='104' r='12'/><path d='M30 104q6 7 12 0M31 99v1M41 99v1'/><path d='M112 96l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z'/><rect x='70' y='128' width='28' height='20' rx='4'/><circle cx='84' cy='138' r='5'/><path d='M138 128a10 10 0 1 1-1 8M138 128v-5'/><path d='M60 60l10 10M70 60L60 70'/></svg>");
+  background-size: 160px 160px;
+}
+.dark .wallpaper { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%23fff' stroke-opacity='0.07' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M14 18h26a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H27l-8 6v-6h-5a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5z'/><path d='M104 30c-3-7-14-5-14 4 0 8 14 15 14 15s14-7 14-15c0-9-11-11-14-4z'/><circle cx='36' cy='104' r='12'/><path d='M30 104q6 7 12 0M31 99v1M41 99v1'/><path d='M112 96l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z'/><rect x='70' y='128' width='28' height='20' rx='4'/><circle cx='84' cy='138' r='5'/><path d='M138 128a10 10 0 1 1-1 8M138 128v-5'/><path d='M60 60l10 10M70 60L60 70'/></svg>"); }
+
+@keyframes floaty { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+.floaty { animation: floaty 5s ease-in-out infinite; }
+.floaty-slow { animation: floaty 7s ease-in-out infinite; }

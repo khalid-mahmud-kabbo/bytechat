@@ -2,6 +2,7 @@ import type { Prisma, User } from '../generated/prisma/client';
 
 export const publicUser = (u: User) => ({
   id: u.id,
+  email: u.email,
   phone: u.phone,
   name: u.name,
   about: u.about,
@@ -9,44 +10,53 @@ export const publicUser = (u: User) => ({
   role: u.role,
   isOnline: u.isOnline,
   lastSeenAt: u.lastSeenAt,
+  hideLastSeen: u.hideLastSeen,
+  hideReadReceipts: u.hideReadReceipts,
   createdAt: u.createdAt,
 });
 
 type LiteInput = {
   id: string;
   name: string | null;
-  phone: string;
+  email: string | null;
+  phone: string | null;
   avatarUrl: string | null;
   about: string;
   isOnline: boolean;
   lastSeenAt: Date | null;
+  hideLastSeen?: boolean;
 };
 
 /** What other people are allowed to see about a user. */
 export const lite = (u: LiteInput) => ({
   id: u.id,
   name: u.name,
+  email: u.email,
   phone: u.phone,
   avatarUrl: u.avatarUrl,
   about: u.about,
-  isOnline: u.isOnline,
-  lastSeenAt: u.lastSeenAt,
+  // people who hide their last seen show as offline with no time
+  isOnline: u.hideLastSeen ? false : u.isOnline,
+  lastSeenAt: u.hideLastSeen ? null : u.lastSeenAt,
 });
 
 export const userSelect = {
   id: true,
   name: true,
+  email: true,
   phone: true,
   avatarUrl: true,
   about: true,
   isOnline: true,
   lastSeenAt: true,
+  hideLastSeen: true,
 } as const;
 
 export const messageInclude = {
   media: true,
   receipts: true,
   reactions: true,
+  poll: { include: { options: { orderBy: { position: 'asc' }, include: { votes: { select: { userId: true } } } } } },
   replyTo: { select: { id: true, text: true, type: true, senderId: true, deletedAt: true } },
 } satisfies Prisma.MessageInclude;
 
@@ -92,6 +102,16 @@ export const serializeMessage = (m: MessageFull) => ({
       }
     : null,
   reactions: m.reactions.map((r) => ({ userId: r.userId, emoji: r.emoji })),
+  mentionIds: m.mentionIds,
+  expiresAt: m.expiresAt,
+  poll: m.poll
+    ? {
+        id: m.poll.id,
+        question: m.poll.question,
+        multiple: m.poll.multiple,
+        options: m.poll.options.map((o) => ({ id: o.id, text: o.text, votes: o.votes.map((v) => v.userId) })),
+      }
+    : null,
   status: messageStatus(m),
   editedAt: m.editedAt,
   deletedAt: m.deletedAt,

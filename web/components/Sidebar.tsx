@@ -1,53 +1,37 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
-import { CircleDashed, LogOut, MessageSquare, Phone, Settings, User } from 'lucide-react';
-import Avatar from './Avatar';
-import { useAuth } from '@/lib/auth-store';
-import { api } from '@/lib/api';
+import { usePathname } from 'next/navigation';
+import { CircleDashed, Heart, MessageSquare, Phone, Settings, Star, User, UsersRound } from 'lucide-react';
+import DownloadApp from './DownloadApp';
+import MonumentArt from './MonumentArt';
 import { useChatStore } from '@/lib/chat-store';
-import { disconnectSocket } from '@/lib/socket';
 
 const nav = [
   { href: '/chats', label: 'Chats', icon: MessageSquare },
-  { href: '/status', label: 'Status', icon: CircleDashed },
   { href: '/calls', label: 'Calls', icon: Phone },
+  { href: '/communities', label: 'Communities', icon: UsersRound },
+  { href: '/status', label: 'Status', icon: CircleDashed },
   { href: '/contacts', label: 'Contacts', icon: User },
+  { href: '/starred', label: 'Starred', icon: Star },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  const { user, refreshToken, clear } = useAuth();
-  const totalUnread = useChatStore((s) => s.chats.reduce((n, c) => n + c.unread, 0));
-
-  useEffect(() => setMounted(true), []);
-  const dark = mounted && theme === 'dark';
-
-  async function logout() {
-    try {
-      if (refreshToken) await api('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) });
-    } catch {}
-    disconnectSocket();
-    useChatStore.getState().reset();
-    clear();
-    router.replace('/login');
-  }
+  const totalUnread = useChatStore((s) => s.chats.filter((c) => !c.archivedAt && c.type !== 'COMMUNITY').reduce((n, c) => n + c.unread, 0));
 
   return (
-    <aside className="hidden w-[190px] shrink-0 flex-col bg-gradient-to-b from-[#12a868] to-[#0a6e47] p-3 text-white md:flex">
-      <div className="px-2 pb-5 pt-3 text-center">
-        <div className="mx-auto mb-1 grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-2xl font-black">B</div>
-        <div className="text-xl font-bold">ByteChat</div>
+    <aside className="relative hidden w-[184px] shrink-0 flex-col overflow-hidden bg-gradient-to-b from-[#0e7a43] via-[#0a5e35] to-[#063a22] px-3.5 pb-4 text-white md:flex">
+      {/* soft light behind the logo */}
+      <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-white/10 blur-2xl" />
+
+      <div className="relative px-1 pb-5 pt-5 text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-bubble.png" alt="Hey Now BD" className="mx-auto h-[104px] w-[104px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.35)]" />
       </div>
 
-      <nav className="flex flex-col gap-1">
+      <nav className="relative flex flex-col gap-1.5">
         {nav.map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href);
           const badge = href === '/chats' ? totalUnread : 0;
@@ -55,11 +39,11 @@ export default function Sidebar() {
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                active ? 'bg-white/20' : 'hover:bg-white/10'
+              className={`flex items-center gap-3 rounded-2xl px-3.5 py-3 text-[15px] font-medium transition ${
+                active ? 'bg-white/20 shadow-inner ring-1 ring-white/15' : 'text-white/90 hover:bg-white/10'
               }`}
             >
-              <Icon size={19} />
+              <Icon size={20} strokeWidth={active ? 2.4 : 2} />
               <span className="flex-1">{label}</span>
               {badge > 0 && (
                 <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1.5 text-xs font-bold text-brand-dark">
@@ -71,31 +55,17 @@ export default function Sidebar() {
         })}
       </nav>
 
-      <div className="mt-auto space-y-3 border-t border-white/20 pt-3">
-        <button
-          onClick={() => setTheme(dark ? 'light' : 'dark')}
-          className="flex w-full items-center justify-between px-2 text-sm"
-          aria-label="Toggle dark mode"
-        >
-          <span>Dark Mode</span>
-          <span className={`relative h-5 w-9 rounded-full transition ${dark ? 'bg-white' : 'bg-white/30'}`}>
-            <span
-              className={`absolute top-0.5 h-4 w-4 rounded-full transition-all ${
-                dark ? 'left-[18px] bg-brand-dark' : 'left-0.5 bg-white'
-              }`}
-            />
-          </span>
-        </button>
-
-        <div className="flex items-center gap-2 px-1">
-          <Avatar name={user?.name ?? user?.phone ?? 'U'} src={user?.avatarUrl} size={36} />
-          <div className="min-w-0 flex-1 text-xs">
-            <div className="truncate font-semibold">{user?.name ?? user?.phone}</div>
-            <div className="text-white/70">Online</div>
+      <div className="relative mt-auto">
+        <MonumentArt className="mx-auto -mb-3 w-full max-w-[170px]" />
+        <div className="space-y-3">
+          <DownloadApp variant="glass" />
+          <div className="rounded-2xl border border-white/30 bg-black/10 px-3 py-2.5 text-center text-sm font-medium backdrop-blur-sm">
+            Made for Bangladesh <Heart size={14} className="ml-0.5 inline fill-red-500 text-red-500" />
           </div>
-          <button onClick={logout} aria-label="Log out" className="rounded-lg p-1.5 hover:bg-white/10">
-            <LogOut size={17} />
-          </button>
+          <div className="text-center text-xs text-white/75">
+            Hey Now BD
+            <br />v1.0.0
+          </div>
         </div>
       </div>
     </aside>

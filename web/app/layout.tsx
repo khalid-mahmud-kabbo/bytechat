@@ -3,8 +3,9 @@ import './globals.css';
 import Providers from './providers';
 
 export const metadata: Metadata = {
-  title: 'ByteChat',
-  description: 'Fast, simple, secure messaging',
+  title: 'Hey Now BD',
+  description: 'Chat · Call · Share · Together',
+  icons: { icon: '/favicon.png', apple: '/icon-192.png' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

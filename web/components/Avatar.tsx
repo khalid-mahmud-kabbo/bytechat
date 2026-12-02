@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react';
+import { Megaphone, Users } from 'lucide-react';
 
 const colors = ['#2f9e6b', '#3b82f6', '#a855f7', '#f59e0b', '#ec4899', '#14b8a6', '#6366f1'];
 
@@ -8,9 +8,9 @@ function colorFor(name: string) {
   return colors[h];
 }
 
-type Props = { name: string; src?: string | null; size?: number; online?: boolean; group?: boolean };
+type Props = { name: string; src?: string | null; size?: number; online?: boolean; group?: boolean; broadcast?: boolean };
 
-export default function Avatar({ name, src, size = 48, online, group }: Props) {
+export default function Avatar({ name, src, size = 48, online, group, broadcast }: Props) {
   const initials = name
     .replace(/^\+/, '')
     .split(' ')
@@ -30,7 +30,7 @@ export default function Avatar({ name, src, size = 48, online, group }: Props) {
           className="grid h-full w-full place-items-center rounded-full font-semibold text-white"
           style={{ background: colorFor(name), fontSize: size * 0.36 }}
         >
-          {group ? <Users size={size * 0.45} /> : initials || '?'}
+          {broadcast ? <Megaphone size={size * 0.45} /> : group ? <Users size={size * 0.45} /> : initials || '?'}
         </div>
       )}
       {online && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-panel bg-brand" />}

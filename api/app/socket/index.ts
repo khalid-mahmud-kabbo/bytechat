@@ -5,7 +5,14 @@ import { clientOrigins } from '../config/env';
 import { verifyAccessToken } from '../lib/jwt';
 import { prisma } from '../lib/prisma';
 import { ApiError } from '../utils/ApiError';
-import { acceptCall, endCall, endCallsForUser, relaySignal, startCall } from '../modules/calls/calls.service';
+import {
+  acceptCall,
+  endCall,
+  endCallsForUser,
+  pendingIncomingFor,
+  relaySignal,
+  startCall,
+} from '../modules/calls/calls.service';
 import {
   deleteMessage,
   editMessage,
@@ -67,6 +74,10 @@ export function initSocket(server: HttpServer) {
     // everything sent while this user was offline is now "delivered"
     markDeliveredForUser(userId).catch((e) => console.error('[deliver]', e));
 
+    // a call that started while the app was closed: ring it now that the app is connected
+    const pendingCall = pendingIncomingFor(userId);
+    if (pendingCall) socket.emit('call:incoming', pendingCall);
+
     // ---- chat ----
     handle(socket, 'message:send', (d) => sendMessage(userId, d));
     handle(socket, 'chat:read', async (d) => {
@@ -100,7 +111,10 @@ export function initSocket(server: HttpServer) {
         return;
       }
       connections.delete(userId);
-      endCallsForUser(userId).catch(() => {});
+      // grace period: the app may just be switching screens or reconnecting
+      setTimeout(() => {
+        if (!connections.has(userId)) endCallsForUser(userId).catch(() => {});
+      }, 8000);
       const lastSeenAt = new Date();
       await prisma.user.update({ where: { id: userId }, data: { isOnline: false, lastSeenAt } }).catch(() => {});
       broadcastPresence(userId, false, lastSeenAt).catch(() => {});

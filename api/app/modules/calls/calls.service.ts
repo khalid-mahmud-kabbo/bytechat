@@ -1,9 +1,11 @@
+import crypto from 'crypto';
 import { z } from 'zod';
 import { env } from '../../config/env';
 import { prisma } from '../../lib/prisma';
 import { lite, userSelect } from '../../lib/serializers';
 import { emitToUsers, isOnline } from '../../socket/emit';
 import { ApiError } from '../../utils/ApiError';
+import { hasFcmTokens, sendFcmToUsers } from '../push/fcm.service';
 import { sendPushToUsers } from '../push/push.service';
 
 // Calls are 1-to-1 WebRTC. The server only does signalling (ringing + relaying offer/answer/ICE);
@@ -15,6 +17,7 @@ type Active = {
   id: string;
   callerId: string;
   calleeId: string;
+  caller: ReturnType<typeof lite>; // kept so the ring can be re-sent when the callee's app finishes starting
   type: 'AUDIO' | 'VIDEO';
   status: 'RINGING' | 'ACCEPTED';
   answeredAt?: Date;
@@ -34,6 +37,10 @@ async function finish(call: Active, status: FinalStatus, reason: string) {
   busy.delete(call.calleeId);
 
   emitToUsers([call.callerId, call.calleeId], 'call:ended', { callId: call.id, reason });
+  if (call.status === 'RINGING') {
+    // never answered: make a phone that shows the incoming-call screen dismiss it
+    void sendFcmToUsers([call.calleeId], { data: { type: 'call_cancel', callId: call.id }, priority: 'high', ttlSeconds: 30 });
+  }
 
   const endedAt = new Date();
   const durationSec = call.answeredAt ? Math.round((endedAt.getTime() - call.answeredAt.getTime()) / 1000) : null;
@@ -46,10 +53,10 @@ async function onRingTimeout(callId: string) {
   const call = calls.get(callId);
   if (!call || call.status !== 'RINGING') return;
   await finish(call, 'MISSED', 'missed');
-  const caller = await prisma.user.findUnique({ where: { id: call.callerId }, select: { name: true, phone: true } });
+  const caller = await prisma.user.findUnique({ where: { id: call.callerId }, select: { name: true, email: true, phone: true } });
   void sendPushToUsers([call.calleeId], {
     title: 'Missed call',
-    body: `${caller?.name ?? caller?.phone ?? 'Someone'} called you`,
+    body: `${caller?.name ?? caller?.email ?? caller?.phone ?? 'Someone'} called you`,
     kind: 'missed_call',
   });
 }
@@ -79,22 +86,40 @@ export async function startCall(userId: string, raw: unknown) {
       .then(() => new ApiError(409, message));
 
   if (busy.has(calleeId)) throw await missed(`${callee.name ?? 'This user'} is busy on another call`);
-  if (!(await isOnline(calleeId))) {
+
+  // The callee's app may be closed. If a phone is registered for push, we can still ring it.
+  const online = await isOnline(calleeId);
+  if (!online && !(await hasFcmTokens(calleeId))) {
     void sendPushToUsers([calleeId], {
       title: 'Missed call',
-      body: `${caller.name ?? caller.phone} tried to call you`,
+      body: `${caller.name ?? caller.email ?? caller.phone} tried to call you`,
       kind: 'missed_call',
     });
     throw await missed('User is not available right now');
   }
 
-  const call: Active = { id: log.id, callerId: userId, calleeId, type, status: 'RINGING' };
+  const call: Active = { id: log.id, callerId: userId, calleeId, caller: lite(caller), type, status: 'RINGING' };
   call.ringTimer = setTimeout(() => void onRingTimeout(call.id), RING_MS);
   calls.set(call.id, call);
   busy.set(userId, call.id);
   busy.set(calleeId, call.id);
 
-  emitToUsers([calleeId], 'call:incoming', { callId: call.id, type, caller: lite(caller) });
+  emitToUsers([calleeId], 'call:incoming', { callId: call.id, type, caller: call.caller });
+  if (!online) {
+    // data-only, high priority: the app wakes up and shows its full-screen "incoming call" UI
+    void sendFcmToUsers([calleeId], {
+      data: {
+        type: 'call',
+        callId: call.id,
+        callType: type,
+        callerId: userId,
+        callerName: caller.name ?? caller.email ?? caller.phone ?? 'Someone',
+        callerAvatar: caller.avatarUrl ?? '',
+      },
+      priority: 'high',
+      ttlSeconds: 45,
+    });
+  }
   return { callId: call.id };
 }
 
@@ -146,6 +171,14 @@ export async function endCallsForUser(userId: string) {
   await finish(call, status, 'disconnected');
 }
 
+/** A call that is ringing for this user right now (sent again when their app connects). */
+export function pendingIncomingFor(userId: string) {
+  const id = busy.get(userId);
+  const call = id ? calls.get(id) : undefined;
+  if (!call || call.status !== 'RINGING' || call.calleeId !== userId) return null;
+  return { callId: call.id, type: call.type, caller: call.caller };
+}
+
 export async function listCalls(userId: string) {
   const rows = await prisma.callLog.findMany({
     where: { OR: [{ callerId: userId }, { calleeId: userId }] },
@@ -168,16 +201,27 @@ export async function listCalls(userId: string) {
   });
 }
 
-export function iceServers() {
-  const servers: { urls: string[]; username?: string; credential?: string }[] = [
+type IceServer = { urls: string[]; username?: string; credential?: string };
+
+/**
+ * STUN finds a direct path between two phones. When that is impossible (mobile data, strict NAT,
+ * a call across cities or countries) the call is stuck on "Connecting" unless a TURN server relays it.
+ * With TURN_SECRET every call gets short-lived credentials (works with coturn `use-auth-secret`).
+ */
+export function iceServers(userId?: string): IceServer[] {
+  const servers: IceServer[] = [
     { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
   ];
-  if (env.TURN_URLS && env.TURN_USERNAME && env.TURN_CREDENTIAL) {
-    servers.push({
-      urls: env.TURN_URLS.split(',').map((s) => s.trim()),
-      username: env.TURN_USERNAME,
-      credential: env.TURN_CREDENTIAL,
-    });
+  if (!env.TURN_URLS) return servers;
+  const urls = env.TURN_URLS.split(',').map((s) => s.trim()).filter(Boolean);
+
+  if (env.TURN_SECRET) {
+    const expires = Math.floor(Date.now() / 1000) + 24 * 3600;
+    const username = `${expires}:${userId ?? 'anon'}`;
+    const credential = crypto.createHmac('sha1', env.TURN_SECRET).update(username).digest('base64');
+    servers.push({ urls, username, credential });
+  } else if (env.TURN_USERNAME && env.TURN_CREDENTIAL) {
+    servers.push({ urls, username: env.TURN_USERNAME, credential: env.TURN_CREDENTIAL });
   }
   return servers;
 }

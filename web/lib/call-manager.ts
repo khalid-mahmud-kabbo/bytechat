@@ -1,4 +1,5 @@
 import { api } from './api';
+import { displayName } from '@/lib/types';
 import { IDLE, useCallStore } from './call-store';
 import { getSocket } from './socket';
 import type { LiteUser } from './types';
@@ -156,7 +157,7 @@ export function initCallListeners() {
     store().set({ phase: 'ringing', callId: p.callId, peer: p.caller, type: p.type, incoming: true, notice: null });
     if (document.visibilityState === 'hidden' && 'Notification' in window && Notification.permission === 'granted') {
       new Notification(`Incoming ${p.type === 'VIDEO' ? 'video' : 'voice'} call`, {
-        body: p.caller.name ?? p.caller.phone,
+        body: displayName(p.caller),
         tag: 'incoming-call',
       });
     }

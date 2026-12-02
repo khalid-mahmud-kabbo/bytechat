@@ -9,6 +9,7 @@ import { useAuth } from '@/lib/auth-store';
 import { formatListTime } from '@/lib/format';
 import { getSocket } from '@/lib/socket';
 import type { StoryGroup } from '@/lib/types';
+import { displayName } from '@/lib/types';
 
 const COLORS = ['#12a868', '#0b6e8a', '#7c3aed', '#db2777', '#ea580c', '#475569', '#b91c1c', '#0f766e'];
 
@@ -18,11 +19,11 @@ function Ring({ group, onOpen }: { group: StoryGroup; onOpen: () => void }) {
     <button onClick={onOpen} className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left hover:bg-soft/60">
       <span className={`rounded-full p-[3px] ${group.hasUnviewed ? 'bg-brand' : 'bg-line'}`}>
         <span className="block rounded-full border-2 border-panel">
-          <Avatar name={group.user.name ?? group.user.phone} src={group.user.avatarUrl} size={48} />
+          <Avatar name={displayName(group.user)} src={group.user.avatarUrl} size={48} />
         </span>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{group.isMine ? 'My status' : (group.user.name ?? group.user.phone)}</span>
+        <span className="block truncate font-semibold">{group.isMine ? 'My status' : (displayName(group.user))}</span>
         <span className="text-xs text-muted">{formatListTime(last.createdAt)}</span>
       </span>
     </button>

@@ -52,6 +52,11 @@ export async function emitStatuses(messageIds: string[]) {
 }
 
 export async function broadcastPresence(userId: string, online: boolean, lastSeenAt: Date | null) {
+  const me = await prisma.user.findUnique({ where: { id: userId }, select: { hideLastSeen: true } });
+  if (me?.hideLastSeen) {
+    online = false;
+    lastSeenAt = null;
+  }
   const peers = await prisma.chatMember.findMany({
     where: {
       userId: { not: userId },

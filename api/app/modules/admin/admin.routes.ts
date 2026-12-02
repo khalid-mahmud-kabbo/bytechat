@@ -56,7 +56,7 @@ router.get('/users', async (req, res) => {
   const pageSize = Math.min(Math.max(Number(req.query.pageSize) || 20, 1), 100);
 
   const where = q
-    ? { OR: [{ name: { contains: q, mode: 'insensitive' as const } }, { phone: { contains: q } }] }
+    ? { OR: [{ name: { contains: q, mode: 'insensitive' as const } }, { email: { contains: q, mode: 'insensitive' as const } }, { phone: { contains: q } }] }
     : {};
 
   const [total, rows] = await Promise.all([
@@ -68,6 +68,7 @@ router.get('/users', async (req, res) => {
       take: pageSize,
       select: {
         id: true,
+        email: true,
         phone: true,
         name: true,
         role: true,
@@ -88,7 +89,7 @@ const patchSchema = z.object({
 });
 
 router.patch('/users/:id', validateBody(patchSchema), async (req, res) => {
-  const id = req.params.id;
+  const id = String(req.params.id);
   if (id === req.userId) throw new ApiError(400, 'You cannot change your own account here');
 
   const user = await prisma.user.update({ where: { id }, data: req.body, select: { id: true, isBanned: true, role: true } });

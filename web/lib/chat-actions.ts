@@ -7,10 +7,12 @@ import type { Chat, MediaInfo, Message } from './types';
 type SendPayload = {
   chatId: string;
   clientId: string;
-  type: 'TEXT' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'VOICE' | 'DOCUMENT';
+  type: 'TEXT' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'VOICE' | 'DOCUMENT' | 'LOCATION' | 'CONTACT' | 'POLL' | 'GIF';
   text?: string;
   mediaId?: string;
   replyToId?: string;
+  mentionIds?: string[];
+  poll?: { question: string; options: string[]; multiple: boolean };
 };
 type SendAck = { ok: true; data: Message } | { ok: false; error: string };
 
@@ -50,12 +52,58 @@ function optimistic(chatId: string, over: Partial<Message> & { clientId: string;
   };
 }
 
-export function sendText(chatId: string, text: string, replyTo?: Message | null) {
+export function sendText(chatId: string, text: string, replyTo?: Message | null, mentionIds: string[] = []) {
   const clientId = crypto.randomUUID();
-  useChatStore.getState().addMessage(optimistic(chatId, { clientId, type: 'TEXT', text }, replyTo), { incrementUnread: false });
-  const run = () => emitSend({ chatId, clientId, type: 'TEXT', text, replyToId: replyTo?.id });
+  useChatStore.getState().addMessage(optimistic(chatId, { clientId, type: 'TEXT', text, mentionIds }, replyTo), { incrementUnread: false });
+  const run = () => emitSend({ chatId, clientId, type: 'TEXT', text, replyToId: replyTo?.id, ...(mentionIds.length ? { mentionIds } : {}) });
   jobs.set(clientId, run);
   run();
+}
+
+/** GIF (text = JSON of the Giphy link), LOCATION ({lat,lng}), CONTACT ({name,phone}) and POLL messages. */
+export function sendSpecial(
+  chatId: string,
+  type: 'GIF' | 'LOCATION' | 'CONTACT' | 'POLL',
+  data: { text?: string; poll?: { question: string; options: string[]; multiple: boolean } },
+  replyTo?: Message | null,
+) {
+  const clientId = crypto.randomUUID();
+  const text = type === 'POLL' ? data.poll!.question : data.text;
+  useChatStore.getState().addMessage(optimistic(chatId, { clientId, type, text }, replyTo), { incrementUnread: false });
+  const run = () =>
+    emitSend({ chatId, clientId, type, ...(type === 'POLL' ? { poll: data.poll } : { text: data.text }), replyToId: replyTo?.id });
+  jobs.set(clientId, run);
+  run();
+}
+
+/** Vote in a poll. An empty list takes my vote back. Returns an error message or null. */
+export async function votePoll(messageId: string, optionIds: string[]): Promise<string | null> {
+  try {
+    const r = await api<{ message: Message }>(`/chats/messages/${messageId}/vote`, { method: 'POST', body: JSON.stringify({ optionIds }) });
+    useChatStore.getState().updateMessage(r.message);
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : 'Could not vote';
+  }
+}
+
+export async function pinMessage(chatId: string, messageId: string | null): Promise<string | null> {
+  try {
+    if (messageId) await api(`/chats/${chatId}/pin`, { method: 'POST', body: JSON.stringify({ messageId }) });
+    else await api(`/chats/${chatId}/pin`, { method: 'DELETE' });
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : 'Could not pin';
+  }
+}
+
+export async function setDisappearing(chatId: string, seconds: number | null): Promise<string | null> {
+  try {
+    await api(`/chats/${chatId}/disappearing`, { method: 'PATCH', body: JSON.stringify({ seconds }) });
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : 'Could not change this';
+  }
 }
 
 export type MediaMeta = {
