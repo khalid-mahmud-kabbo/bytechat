@@ -55,11 +55,15 @@ function refreshSession(usedAccess: string | null): Promise<boolean> {
     }
   };
 
-  const locks = (navigator as Navigator & { locks?: LockManager }).locks;
-  refreshing = (locks ? locks.request('bytechat-refresh', run) : run()).finally(() => {
+  const attempt = async (): Promise<boolean> => {
+    const locks = (navigator as Navigator & { locks?: LockManager }).locks;
+    return locks ? await locks.request('bytechat-refresh', run) : await run();
+  };
+  const job: Promise<boolean> = attempt().finally(() => {
     refreshing = null;
   });
-  return refreshing;
+  refreshing = job;
+  return job;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
